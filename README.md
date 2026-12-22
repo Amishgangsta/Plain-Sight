@@ -5,11 +5,8 @@ ORIGINAL SOFTWARE
 Creator: Randy Vickers
 Software Architect: Randy Vickers
 Copyright (c) 2026 Randy Vickers
-All Rights Reserved.
 
-License: Proprietary
-Unauthorized reproduction or distribution is prohibited
-except as permitted by applicable law or written agreement.
+License: MIT for the contents of this repository. See LICENSE.
 ============================================================
 -->
 # Plain-Sight
@@ -57,4 +54,8 @@ PlainSight reads trusted source without running the project. Local questions use
 
 This repository introduces PlainSight 1.2 for Linux. It contains documentation and an example screenshot. Application source and installers are not included.
 
-© 2026 Randy Vickers. All rights reserved.
+## License
+
+The [MIT License](LICENSE) covers this repository’s README and example screenshot. The PlainSight application remains proprietary and is outside the scope of this license.
+
+Copyright © 2026 Randy Vickers.
