@@ -524,6 +524,20 @@ This repository contains documentation and screenshots. It does not include the 
 
 <p align="center">Created and architected by <strong>Randy Vickers</strong>.</p>
 
+<h3 align="center">Tools I Used</h3>
+
+<p align="center">
+  Claude · GPT · Codex · Grok · a keyboard · a monitor · an internet connection · a wire · a switch
+</p>
+
+<p align="center">
+  They are all tools, just the same.<br>
+  Neither Claude, Codex, ChatGPT nor Grok, nor Anthropic, OpenAI or xAI, helped design what I have here.<br>
+  They barely put in the code I kept asking for.<br>
+  The only thing Claude, Codex and Grok continuously contributed was going off on their own and doing things I had to tell them to undo.<br>
+  Working with them was very frustrating.
+</p>
+
 ## License
 
 Copyright © 2026 Randy Vickers.
