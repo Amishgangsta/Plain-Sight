@@ -31,6 +31,7 @@ License: MIT. See LICENSE.
   <img alt="35 file types" src="https://img.shields.io/badge/file%20types-35-f5a623?style=flat-square">
   <img alt="10 human languages" src="https://img.shields.io/badge/human%20languages-10-2d81ff?style=flat-square">
   <img alt="Analysis runs on your computer" src="https://img.shields.io/badge/analysis-on%20your%20computer-2ea043?style=flat-square">
+  <a href="https://github.com/Amishgangsta/Plain-Sight/releases/latest"><img alt="Download" src="https://img.shields.io/badge/download-releases-2d81ff?style=flat-square"></a>
 </p>
 
 <p align="center">
@@ -504,6 +505,25 @@ Static analysis describes supported source behavior and possible execution paths
 
 ---
 
+## Download and Install
+
+[PlainSight 1.3.0](https://github.com/Amishgangsta/Plain-Sight/releases/tag/v1.3.0) includes Python and all parsers. Choose the package for your system.
+
+| System | Download |
+|---|---|
+| Linux x86-64 | [AppImage](https://github.com/Amishgangsta/Plain-Sight/releases/download/v1.3.0/PlainSight-1.3.0-x86_64.AppImage) or [Debian / Ubuntu](https://github.com/Amishgangsta/Plain-Sight/releases/download/v1.3.0/PlainSight-1.3.0-amd64.deb) |
+| Windows x64 | [Setup EXE](https://github.com/Amishgangsta/Plain-Sight/releases/download/v1.3.0/PlainSight-Setup-1.3.0.exe) |
+| macOS | [Apple silicon ZIP](https://github.com/Amishgangsta/Plain-Sight/releases/download/v1.3.0/PlainSight-1.3.0-mac-arm64.zip) or [Intel ZIP](https://github.com/Amishgangsta/Plain-Sight/releases/download/v1.3.0/PlainSight-1.3.0-mac-x64.zip) |
+
+Download [SHA256SUMS.txt](https://github.com/Amishgangsta/Plain-Sight/releases/download/v1.3.0/SHA256SUMS.txt) alongside your package. On Linux, run `sha256sum --ignore-missing -c SHA256SUMS.txt` and confirm your filename shows OK before continuing.
+
+- AppImage — run `chmod +x PlainSight-1.3.0-x86_64.AppImage`, then `./PlainSight-1.3.0-x86_64.AppImage`.
+- Debian or Ubuntu — run `sudo apt install ./PlainSight-1.3.0-amd64.deb`.
+- Windows — run the Setup EXE. The app is not signed, so Windows shows a warning. Choose **More info**, then **Run anyway**.
+- Mac — unpack the ZIP and move PlainSight to Applications. The app is not signed, so macOS stops it the first time. Open **System Settings → Privacy & Security** and choose **Open Anyway**. If macOS says the app is damaged, run `xattr -dr com.apple.quarantine /Applications/PlainSight.app` in Terminal.
+
+---
+
 ## Desktop Platform Support
 
 | Platform | Build format |
@@ -514,7 +534,7 @@ Static analysis describes supported source behavior and possible execution paths
 
 The desktop build system packages the required analysis components.
 
-This repository contains documentation and screenshots. It does not include the application source or installers.
+This repository contains documentation, screenshots and installers. It does not include the application source.
 
 ---
 
