@@ -9,200 +9,525 @@ Copyright (c) 2026 Randy Vickers
 License: MIT for the contents of this repository. See LICENSE.
 ============================================================
 -->
-# PLAIN SIGHT
 
-### See the code. Understand the logic. Follow the evidence. In your language.
-
-**Breaking the barriers between programming languages and human languages.**
-
-English · Deutsch · Español · Português (Brasil) · Français · Italiano · Polski · 简体中文 · 日本語 · Русский
-
-[See the code](#see-beyond-the-code) · [Explore network recordings](#understand-network-communications) · [Choose a language](#speak-your-language) · [Use File Lens](#plainsight--file-lens) · [Check availability](#availability)
-
-## Understanding software should not require speaking its language.
-
-What makes a program stop? Which function decided that? What did the website actually receive from the server?
-
-PlainSight helps you answer questions like these in everyday language. Read the explanation, select a step and follow it directly to the source.
-
-**The evidence was always there. Now it is in PlainSight.**
-
-## See Beyond the Code
-
-PlainSight is a Linux desktop application for exploring C++, JavaScript, JSON and browser network recordings (HAR). It works independently or alongside [File Lens](https://github.com/Amishgangsta/File-Lens-Open-Anything).
-
-In the recording example below, a single check determines whether the program even tries to save audio. Select **If sample count is zero or negative** and PlainSight highlights line 16. The next step shows what happens if the condition is true.
-
-![PlainSight highlights the sample count check in the explanation and on line 16 of recording.cpp.](docs/images/source-linked-analysis.png)
-
-*All screenshots show running applications with sample files. Open any image at full size to read the details. Wide comparisons show separate live windows on the same desktop.*
-
-## Understand What Others Overlook
-
-### Where did that explanation come from?
-
-The **Purpose** panel tells you what supports an explanation.
-
-| Label | How to read it |
-|---|---|
-| Source pattern | PlainSight recognized a sequence of operations in the code. |
-| Source comment | The programmer described the intent. Check that the comment still matches the code. |
-| Inferred from name | The name suggests a purpose. The implementation needs a closer look. |
-| Unknown | The available evidence does not establish a clear purpose. |
-
-The three windows below show why the distinction matters. PlainSight recognizes file operations in `saveRecording`. The name `encodeFrame` suggests a purpose. With the same calculation named `mix`, PlainSight leaves its purpose unknown.
-
-![Three PlainSight windows show Source pattern, Inferred from name and Unknown for three sample functions.](docs/images/purpose-analysis.png)
-
-### Follow the Logic
-
-Index a C++ project to follow calls between functions and files. In this example, `main.cpp` passes a sound level of 95 to `tooLoud` in `meter.cpp`. The flowchart shows where the two possible answers lead.
-
-![The project overview links main.cpp to tooLoud in meter.cpp and shows two return paths.](docs/images/project-intelligence.png)
-
-The map shows possible relationships inferred from the source. A particular run may take only one path.
-
-### Discover What Could Go Wrong
-
-**Could a failed save erase the previous recording?** In this example, yes. Opening the file for writing on line 20 can erase the previous contents. The program tries to write the new audio on line 25. If that write fails, the old recording may already be gone.
-
-![PlainSight highlights the file-opening operation on line 20 and explains the risk of replacing existing contents.](docs/images/failure-analysis.png)
-
-**Read the logic before experiencing the failure.**
-
-### Understand Network Communications
-
-Open a HAR recording to inspect requests, responding servers, status codes and saved responses. PlainSight decodes Base64 text, formats JSON, identifies repeated answers and flags missing response bodies. It also lists web addresses embedded in responses.
-
-Here, searching for `videoUrl` finds a matching response from `api.example.com`. The selected address on the left leads to the decoded JSON on line 44 on the right.
-
-![A videoUrl filter finds a recorded request. PlainSight shows the 200 response, Base64 decoding and the matching JSON field.](docs/images/network-intelligence.png)
-
-## Speak Your Language
-
-Choose **Languages** in the lower-left corner. The interface, reports and requested AI replies each have their own setting. You can work in German, prepare a report in English and request an AI explanation in Japanese while keeping the same source file.
-
-| Language | Native name |
-|---|---|
-| English | English |
-| German | Deutsch |
-| Spanish | Español |
-| Brazilian Portuguese | Português (Brasil) |
-| French | Français |
-| Italian | Italiano |
-| Polish | Polski |
-| Simplified Chinese | 简体中文 |
-| Japanese | 日本語 |
-| Russian | Русский |
-
-![The open interface menu lists all ten languages, with separate report and AI answer settings.](docs/images/language-selection.png)
-
-The same recording example appears below in English and Spanish. Both windows highlight line 20. Some generated explanations fall back to English. Original code and recorded values stay unchanged.
-
-![Two PlainSight windows explain the same line in English and Spanish.](docs/images/multilingual-analysis.png)
-
-**One source. Ten languages. A broader understanding.**
-
-## Built for More Than Programmers
-
-| Who uses PlainSight | How it helps |
-|---|---|
-| Developers and maintainers | Follow unfamiliar C++ and JavaScript logic and explore C++ projects across files. |
-| People working with AI-generated code | Check a suggested change against the source before accepting it. |
-| Reverse engineers | Read supported source files recovered during an authorized investigation. |
-| Security and forensic analysts | Compare source behavior with information captured in browser recordings. |
-| Educators and students | Walk through decisions, conditions and early exits together. |
-| Quality assurance teams | Identify possible failure paths to test. |
-| Business owners | Review how a rule is implemented with the team building the software. |
-| Website developers | Find API responses, status codes and embedded addresses. |
-| International teams | Read explanations in different languages while referring to the same source lines. |
-| Independent researchers | Explore supported files locally without an AI account. |
-
-## Local Intelligence. Optional AI.
-
-Once installed, PlainSight's local analysis works offline without an AI subscription or API key. **Ask** uses keyword matching and the source index for questions such as “Where does it start?”, “What calls this?” and “What can fail?”
-
-The local result below identifies a caller of `saveRecording`. The menu also shows the optional Claude and Codex command-line providers. External requests can send your question and selected code to a provider. Review the prompt before confirming. No external request was made for this example.
-
-![The offline caller lookup returns Program start at line 30. The provider menu shows Local, Claude CLI and Codex CLI.](docs/images/local-intelligence.png)
-
-### Preview a change
-
-The left window shows the original condition. The right window shows **Edit preview** with the removed and proposed lines. PlainSight checks whether the proposed source parses. You can download a separate copy without overwriting the original. A successful parse does not establish that a change works as intended.
-
-![The original sample count check appears beside a second window showing the proposed change as a unified diff.](docs/images/edit-preview.png)
-
-## PlainSight + File Lens
-
-**File Lens reveals what is there. PlainSight helps you understand what it means.**
-
-[File Lens — Open Anything](https://github.com/Amishgangsta/File-Lens-Open-Anything) investigates files, applications and websites. PlainSight is a separately installed companion that explains supported source files and captured network data.
-
-| Start in File Lens | Continue in PlainSight |
-|---|---|
-| Inspect a supported source file | Follow an explanation to its source line. |
-| Examine a website recording | Search decoded responses for what the server returned. |
-| Find a JSON configuration | Read the settings alongside the original values. |
-| Recover supported source artifacts | Explore the logic and possible failure paths before making changes. |
-
-### From Discovery to Understanding
-
-1. On Linux, open a supported file in File Lens with PlainSight installed.
-2. Select **View in PlainSight**. The original file opens in a separate PlainSight window.
-3. Select a step or setting to see the corresponding source. For a network recording, search the saved responses.
-
-![File Lens 0.2.6 shows the View in PlainSight button beneath the settings.json file details.](docs/images/file-lens-integration.png)
-
-Here the same `settings.json` file is open in both applications. File Lens shows the file details and contents. PlainSight explains each setting beside the original JSON.
-
-![File Lens and PlainSight running side by side after opening the same settings.json file.](docs/images/combined-workflow.png)
-
-### Website investigation
-
-Capture website activity in File Lens and open the resulting `network.har` in PlainSight 1.2. Search for a phrase you saw on the page. If the recording contains it, inspect the matching response, server and status code.
-
-### AI-assisted development
-
-Open supported code generated by a coding assistant. Inspect the decisions and early exits, then trace an explanation back to the source before deciding whether to adopt the code.
-
-### Software modernization
-
-Use File Lens to identify supported source artifacts from a legacy system. In PlainSight, follow the relationships between functions and files before planning an authorized change.
-
-## Supported Formats
-
-| Format | Purpose |
-|---|---|
-| C++ | Source analysis, project indexing and logic interpretation |
-| C++ headers | Definitions and relationships within projects |
-| JavaScript | Script and application logic |
-| JSON | Structured information and settings |
-| HAR | Recorded browser requests and responses |
-
-## Getting Started
-
-**Standalone.** Open a supported file or folder. Select a step in **Side by side** to highlight its source. For a C++ folder, choose **Index project** and then **Flowchart**. Open **User manual** to group actions, decisions and early exits.
-
-**With File Lens.** The applications install separately. Open a supported file and choose **View in PlainSight**. HAR support requires PlainSight 1.2 or later.
-
-## Evidence Before Assumptions
-
-PlainSight reads trusted source without executing the project. Static analysis cannot guarantee runtime behavior. HAR analysis is limited to what the browser recorded. Review recordings for sensitive information before sharing them.
-
-## Availability
-
-This page documents **PlainSight 1.2 for Linux** with ten languages. The screenshots show PlainSight 1.2 and File Lens 0.2.6. This public repository contains documentation and screenshots. It does not include the application source or installers.
-
-## License
-
-The [MIT License](LICENSE) covers the documentation and example screenshots distributed through this repository. The PlainSight application remains proprietary and is outside the scope of that license.
+<p align="center">
+  <img src="docs/images/plainsight-icon.png" alt="PlainSight application icon" width="128">
+</p>
+
+<h1 align="center">PLAIN SIGHT</h1>
+
+<h3 align="center">See the code. Understand the logic. Follow the evidence. In your language.</h3>
+
+<p align="center">
+  <strong>Breaking the barriers between programming languages and human languages.</strong>
+</p>
+
+<p align="center">
+  English · Deutsch · Español · Português (Brasil) · Français · Italiano · Polski · 简体中文 · 日本語 · Русский
+</p>
+
+<p align="center">
+  <img alt="Linux · Windows · macOS" src="https://img.shields.io/badge/Linux%20%C2%B7%20Windows%20%C2%B7%20macOS-desktop-2d81ff?style=flat-square">
+  <img alt="35 file types" src="https://img.shields.io/badge/file%20types-35-f5a623?style=flat-square">
+  <img alt="10 human languages" src="https://img.shields.io/badge/human%20languages-10-2d81ff?style=flat-square">
+  <img alt="Analysis runs on your computer" src="https://img.shields.io/badge/analysis-on%20your%20computer-2ea043?style=flat-square">
+</p>
+
+<p align="center">
+  See the code · Explore network recordings · Choose a language · Use File Lens · Check availability
+</p>
+
+<h3 align="center">Understanding software should not require speaking its language.</h3>
+
+<br>
+
+<p align="center">
+  <a href="docs/images/showcase/hero.png"><img src="docs/images/showcase/optimized/hero.png" alt="PlainSight 1.3 explains saveRecording step by step beside its C++ source, with line 16 highlighted in both." width="100%"></a>
+  <br>
+  <sub>Every step on the left leads to its line on the right. All pictures show the running applications with sample files. Select a picture to open it at full size.</sub>
+</p>
+
+<br>
+
+<table>
+  <tr>
+    <td width="25%" valign="top">
+      <h3>📖 Everyday Words</h3>
+      Source code, assembly, configuration files and browser network recordings, transformed into understandable, everyday language.
+    </td>
+    <td width="25%" valign="top">
+      <h3>🔗 Linked to the Source</h3>
+      Every explanation leads directly back to the evidence.<br><br><strong>Read it. Understand it. Verify it.</strong>
+    </td>
+    <td width="25%" valign="top">
+      <h3>🌍 In Your Language</h3>
+      Ten human languages across the interface and analysis experience.<br><br><strong>One source. Ten languages. A world of understanding.</strong>
+    </td>
+    <td width="25%" valign="top">
+      <h3>🔒 Your Files Remain Yours</h3>
+      Core analysis runs locally, without executing inspected software or overwriting original files.
+    </td>
+  </tr>
+</table>
+
+<br>
+
+<table>
+  <tr>
+    <th align="center" width="25%">35</th>
+    <th align="center" width="25%">10</th>
+    <th align="center" width="25%">9</th>
+    <th align="center" width="25%">1 GB</th>
+  </tr>
+  <tr>
+    <td align="center">File types</td>
+    <td align="center">Human languages</td>
+    <td align="center">Interactive views</td>
+    <td align="center">Largest network recording</td>
+  </tr>
+</table>
+
+<p align="center"><strong>One powerful software comprehension platform.</strong></p>
 
 ---
 
-### Discover what was hidden in PlainSight.
+## See Beyond the Code
 
-**See the code. Understand the logic. Follow the evidence. In your language.**
+PlainSight is a cross-platform software analysis and code comprehension application for **Windows, macOS and Linux**.
 
-Created and architected by **Randy Vickers**.
+Supporting **35 file types, 10 human languages and nine interactive views**, PlainSight transforms complex source code, assembly, configuration files and browser network recordings into understandable, everyday language.
+
+Explore program logic, trace function relationships, visualize execution paths and understand individual lines of code through explanations directly linked to their original source.
+
+PlainSight performs its core analysis locally, without executing the inspected code, modifying original files or requiring artificial intelligence.
+
+Use PlainSight independently or alongside [File Lens](https://github.com/Amishgangsta/File-Lens-Open-Anything) through its supported integration.
+
+---
+
+## Breaking the barriers between programming languages and human understanding.
+
+Software should not be a mystery simply because you cannot read the language in which it was written.
+
+PlainSight transforms complex source code, application logic, assembly instructions, configuration files and captured network communications into understandable, source-linked explanations.
+
+---
+
+## Software Intelligence Without AI Dependency
+
+PlainSight incorporates its own local analysis engine, allowing users to investigate software without relying on artificial intelligence to interpret supported code.
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <h3>No AI Required</h3>
+      <ul>
+        <li>No mandatory AI subscription</li>
+        <li>No API key required for local analysis</li>
+        <li>No account required</li>
+        <li>Offline operation</li>
+      </ul>
+    </td>
+    <td width="50%" valign="top">
+      <h3>What You Can Rely On</h3>
+      <ul>
+        <li>No execution of inspected code</li>
+        <li>No modification of original files</li>
+        <li>Explicit identification of unexplained code</li>
+      </ul>
+    </td>
+  </tr>
+</table>
+
+Optional Claude and Codex integration extends the experience when additional interpretation is desired.
+
+---
+
+## An Entirely Different Way to Understand Software
+
+PlainSight provides nine specialized views within a unified interface.
+
+| View | Capability |
+|---|---|
+| Side by Side | Interactive explanations linked directly to source code |
+| Plain English | Step-by-step human-readable logic |
+| User Manual | Function-level documentation and behavioral explanations |
+| Source | Original, unmodified source code |
+| Classes | Object structures, stored values and function relationships |
+| Flowchart | Visual representation of decisions and function calls |
+| Ask | Interactive local questions about software behavior |
+| Edit Preview | Proposed changes, syntax validation and downloadable copies |
+| Report | File-level and project-level analysis reports |
+
+<p align="center">
+  <a href="docs/images/showcase/nine-views.png"><img src="docs/images/showcase/optimized/nine-views.png" alt="Nine PlainSight windows show the same file in Plain English, User manual, Side by side, Source, Classes, Flowchart, Ask, Edit preview and Report." width="100%"></a>
+  <br>
+  <sub>One file in all nine views.</sub>
+</p>
+
+---
+
+## From Individual Instructions to Entire Software Projects
+
+Move beyond reading isolated lines of code.
+
+- Investigate relationships between functions and files.
+- Identify decisions, conditions, loops and return paths.
+- Discover possible failure conditions.
+- Explore class structures and data relationships.
+- Trace supported function calls across indexed projects.
+- Examine the evidence behind inferred software purpose.
+- Generate reports for documentation and further investigation.
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/images/showcase/project-intelligence.png"><img src="docs/images/showcase/optimized/project-intelligence.png" alt="PlainSight links main in main.cpp to tooLoud in meter.cpp, answers what calls it, and shows an overview of 44 indexed files." width="100%"></a>
+      <br>
+      <sub>A call followed from main.cpp to meter.cpp and back, and an overview of a folder with 44 files.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/images/showcase/class-analysis.png"><img src="docs/images/showcase/optimized/class-analysis.png" alt="The Classes view lists stored values and methods for C++, Java, C# and SQL samples." width="100%"></a>
+      <br>
+      <sub>What each object stores and which functions use it, in C++, Java and C#, and what each table row stores in SQL.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/images/showcase/failure-analysis.png"><img src="docs/images/showcase/optimized/failure-analysis.png" alt="PlainSight highlights line 20 and explains that opening the file for writing can erase its previous contents before new data is saved." width="100%"></a>
+      <br>
+      <sub>A possible failure found in the source: line 20 can erase the old recording before the new one is saved.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/images/showcase/report.png"><img src="docs/images/showcase/optimized/report.png" alt="The Report view shows a project overview with buttons to save it as text or print it to PDF." width="100%"></a>
+      <br>
+      <sub>A report on a whole project, ready to save or print.</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## 35 Supported File Types and Languages
+
+From modern application development to legacy software preservation, PlainSight brings an extensive range of technologies into a single comprehension environment.
+
+| Category | Supported technologies |
+|---|---|
+| Systems programming | C, C++, Rust, Go |
+| Application development | C#, Java, Kotlin, Swift, Objective-C, Dart |
+| Web development | JavaScript, TypeScript, HTML, CSS, PHP |
+| Scripting | Python, Ruby, Lua, Bash, PowerShell |
+| Legacy software | COBOL, Visual Basic 6, Visual Basic .NET |
+| Scientific computing | R, MATLAB |
+| Low-level analysis | Assembly, Smali, WebAssembly, LLVM IR |
+| Databases | SQL |
+| Structured data | JSON, XML, YAML, TOML |
+| Network investigation | HAR |
+
+<p align="center">
+  <a href="docs/images/showcase/programming-languages.png"><img src="docs/images/showcase/optimized/programming-languages.png" alt="Nine PlainSight windows explain Python, TypeScript, Java, Rust, Go, Swift, Kotlin, C# and PHP samples." width="100%"></a>
+  <br>
+  <sub>Python, TypeScript, Java, Rust, Go, Swift, Kotlin, C# and PHP.</sub>
+</p>
+
+### Understand Modern Software. Rediscover Legacy Software.
+
+Explore technologies spanning decades of software development, from COBOL and Visual Basic 6 to Rust, Kotlin and WebAssembly.
+
+PlainSight provides a common interface for understanding supported code regardless of its original programming language.
+
+<p align="center">
+  <a href="docs/images/showcase/legacy-analysis.png"><img src="docs/images/showcase/optimized/legacy-analysis.png" alt="PlainSight explains a COBOL paragraph in one window and a Visual Basic 6 routine in another." width="100%"></a>
+  <br>
+  <sub>COBOL and Visual Basic 6.</sub>
+</p>
+
+---
+
+## Beyond Source Code
+
+### Low-Level Software Analysis
+
+Investigate supported representations of software closer to the machine.
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <ul>
+        <li>x86 assembly</li>
+        <li>ARM assembly</li>
+        <li>Android Smali</li>
+        <li>WebAssembly</li>
+        <li>LLVM intermediate representation</li>
+      </ul>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/images/showcase/android-analysis.png"><img src="docs/images/showcase/optimized/android-analysis.png" alt="PlainSight explains an Android Smali method, with line 112 highlighted in both panes." width="100%"></a>
+      <br>
+      <sub>Android Smali.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/images/showcase/assembly-analysis.png"><img src="docs/images/showcase/optimized/assembly-analysis.png" alt="PlainSight explains x86 assembly in one window and ARM assembly in another." width="100%"></a>
+      <br>
+      <sub>x86 assembly and ARM assembly.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/images/showcase/wasm-llvm.png"><img src="docs/images/showcase/optimized/wasm-llvm.png" alt="PlainSight explains WebAssembly text in one window and LLVM IR in another." width="100%"></a>
+      <br>
+      <sub>WebAssembly and LLVM IR.</sub>
+    </td>
+  </tr>
+</table>
+
+### Network Intelligence
+
+Investigate captured browser communications and examine the information exchanged between websites and servers.
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <ul>
+        <li>HTTP requests and responses</li>
+        <li>Server addresses</li>
+        <li>Response status codes</li>
+        <li>Decoded Base64 text</li>
+        <li>Structured JSON responses</li>
+      </ul>
+    </td>
+    <td width="50%" valign="top">
+      <ul>
+        <li>Embedded web addresses</li>
+        <li>Missing response bodies</li>
+        <li>Searchable recorded response content</li>
+        <li>HAR recordings up to 1 GB</li>
+      </ul>
+    </td>
+  </tr>
+</table>
+
+<p align="center">
+  <a href="docs/images/showcase/network-intelligence.png"><img src="docs/images/showcase/optimized/network-intelligence.png" alt="PlainSight summarizes a HAR recording and finds videoUrl in a decoded JSON response on line 44." width="100%"></a>
+  <br>
+  <sub>A summary of a recording, and a search for videoUrl that leads to the decoded response.</sub>
+</p>
+
+---
+
+## Evidence Before Assumptions
+
+PlainSight distinguishes between what the source establishes and what remains uncertain. How finely it does so depends on the language.
+
+### C++: Five Evidence Classifications
+
+In C++ source files and headers, PlainSight states a purpose for every function and class, and names the evidence behind it.
+
+| Evidence classification | Meaning |
+|---|---|
+| Source Pattern | Recognized behavior within the implementation |
+| Source Structure | Information established through code structure |
+| Source Comment | Intent described by the original programmer |
+| Inferred from Name | Possible purpose suggested by an identifier |
+| Unknown | Insufficient evidence to establish purpose |
+
+### All Other Languages: Simpler Labels
+
+| Label | When it appears |
+|---|---|
+| Comment | The programmer wrote a comment for the function, class or section, and PlainSight shows those words |
+| Name and Structure | A class, record or table without a comment is described from its name and contents (not in JavaScript) |
+| No label | The steps are explained without a statement about their purpose |
+
+Only C++ files are examined for a possible purpose suggested by a name, and only C++ files report a purpose as Unknown. Plain C uses the simpler labels.
+
+### When Something Cannot Be Explained
+
+Unsupported instructions are explicitly identified rather than silently presented as established facts. Most languages mark such a line “Not explained”. C++ and JavaScript mark it for review.
+
+<p align="center">
+  <a href="docs/images/showcase/evidence-classification.png"><img src="docs/images/showcase/optimized/evidence-classification.png" alt="Six PlainSight windows show the labels Source pattern, Source structure, Source comment, Inferred from name and Unknown, and PowerPC instructions marked Not explained." width="100%"></a>
+  <br>
+  <sub>The five labels in C++ samples, and assembly for an unsupported processor marked “Not explained”. Other languages use fewer labels.</sub>
+</p>
+
+---
+
+## Your Software. Your Language.
+
+Programming languages should not create human language barriers.
+
+PlainSight supports ten human languages across its interface and analysis experience.
+
+<p align="center">English · Deutsch · Español · Português (Brasil) · Français · Italiano · Polski · 简体中文 · 日本語 · Русский</p>
+
+<p align="center"><strong>One source. Ten languages. A world of understanding.</strong></p>
+
+<p align="center">
+  <a href="docs/images/showcase/multilingual.png"><img src="docs/images/showcase/optimized/multilingual.png" alt="Six PlainSight windows explain line 20 of the same file in English, Spanish, French, Polish, Simplified Chinese and Russian." width="100%"></a>
+  <br>
+  <sub>The same line in English, Spanish, French, Polish, Simplified Chinese and Russian.</sub>
+</p>
+
+---
+
+## Ask Your Software Questions
+
+Investigate supported code using everyday questions.
+
+- What does this function do?
+- Where does the program start?
+- What calls this function?
+- What can fail?
+- Which buttons are connected? (Qt connections in C++)
+- What does this call?
+
+Use the built-in local question system or optionally connect Claude or Codex for additional interpretation.
+
+<table>
+  <tr>
+    <td width="50%" valign="top">
+      <a href="docs/images/showcase/local-ask.png"><img src="docs/images/showcase/optimized/local-ask.png" alt="PlainSight answers questions with the provider set to Local, offline." width="100%"></a>
+      <br>
+      <sub>Answered on this computer, without external AI.</sub>
+    </td>
+    <td width="50%" valign="top">
+      <a href="docs/images/showcase/ai-integration.png"><img src="docs/images/showcase/optimized/ai-integration.png" alt="The provider list offers Local, Claude CLI and Codex CLI, and the full prompt is shown before anything can be sent." width="100%"></a>
+      <br>
+      <sub>Choosing Claude or Codex. The full prompt is shown first. Nothing was sent for this picture.</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## Investigate Changes Before Applying Them
+
+PlainSight's Edit Preview provides a controlled environment for examining proposed C++ and JavaScript changes.
+
+<table>
+  <tr>
+    <td width="35%" valign="top">
+      <ul>
+        <li>Compare original and proposed code.</li>
+        <li>Review the differences.</li>
+        <li>Validate whether the proposed code parses.</li>
+        <li>Download a separate modified copy.</li>
+        <li>Preserve the original source.</li>
+      </ul>
+    </td>
+    <td width="65%" valign="top">
+      <a href="docs/images/showcase/edit-preview.png"><img src="docs/images/showcase/optimized/edit-preview.png" alt="Edit preview shows the original line removed and the proposed line added, with a button to download a proposed copy." width="100%"></a>
+      <br>
+      <sub>The original line and the proposed line. The original file is unchanged.</sub>
+    </td>
+  </tr>
+</table>
+
+---
+
+## PlainSight + File Lens
+
+### From discovery to comprehension.
+
+**File Lens reveals what is there. PlainSight reveals what it means.**
+
+[File Lens — Open Anything](https://github.com/Amishgangsta/File-Lens-Open-Anything) and PlainSight are complementary applications designed to bridge software investigation and human understanding.
+
+| File Lens | PlainSight |
+|---|---|
+| File investigation | Source comprehension |
+| Software artifact discovery | Logic interpretation |
+| Website investigation | Recorded network analysis |
+| Source artifact recovery | Source-linked explanations |
+| Technical inspection | Human-readable documentation |
+
+Together, they provide a workflow spanning discovery, investigation, comprehension and preparation for software modernization.
+
+Both applications can operate independently.
+
+| | Supported today |
+|---|---|
+| **PlainSight 1.3 on its own** | All 35 file types, on Linux, Windows and macOS |
+| **“View in PlainSight” button in File Lens 0.2.6** | C++ and its headers, JavaScript, JSON and HAR, on Linux |
+
+Open the other file types directly in PlainSight. The button in File Lens 0.2.6 works with a source copy of PlainSight and does not find an installed package.
+
+<p align="center">
+  <a href="docs/images/showcase/file-lens-integration.png"><img src="docs/images/showcase/optimized/file-lens-integration.png" alt="File Lens 0.2.6 with its View in PlainSight button, and the PlainSight 1.3 window it opened with the same file." width="100%"></a>
+  <br>
+  <sub>File Lens 0.2.6 opened this file in PlainSight 1.3 with its “View in PlainSight” button.</sub>
+</p>
+
+---
+
+## Built for More Than Programmers
+
+<table>
+  <tr>
+    <td width="34%" valign="top">
+      <ul>
+        <li>Software developers</li>
+        <li>Reverse engineers</li>
+        <li>Digital forensic investigators</li>
+        <li>Cybersecurity researchers</li>
+      </ul>
+    </td>
+    <td width="33%" valign="top">
+      <ul>
+        <li>AI-assisted developers</li>
+        <li>Software modernization specialists</li>
+        <li>Quality assurance professionals</li>
+        <li>Educators and students</li>
+      </ul>
+    </td>
+    <td width="33%" valign="top">
+      <ul>
+        <li>Business owners</li>
+        <li>International development teams</li>
+        <li>Software preservation researchers</li>
+      </ul>
+    </td>
+  </tr>
+</table>
+
+---
+
+## Your Files Remain Yours
+
+PlainSight performs its core analysis locally without executing inspected software or overwriting original files.
+
+External AI requests require explicit confirmation and display the selected information before transmission.
+
+Static analysis describes supported source behavior and possible execution paths rather than guaranteeing actual runtime behavior.
+
+---
+
+## Desktop Platform Support
+
+| Platform | Build format |
+|---|---|
+| Linux | AppImage, DEB |
+| Windows | Installer |
+| macOS | Apple Silicon and Intel builds |
+
+The desktop build system packages the required analysis components.
+
+This repository contains documentation and screenshots. It does not include the application source or installers.
+
+---
+
+<h2 align="center">Discover What Was Hidden in PlainSight.</h2>
+
+<p align="center"><strong>See the code. Understand the logic. Follow the evidence. In your language.</strong></p>
+
+<p align="center">Created and architected by <strong>Randy Vickers</strong>.</p>
+
+## License
 
 Copyright © 2026 Randy Vickers.
+
+PlainSight application software is proprietary. All rights reserved.
+
+The [MIT License](LICENSE) covers the documentation and screenshots in this repository. It does not cover the PlainSight application.
