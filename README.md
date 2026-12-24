@@ -6,7 +6,7 @@ Creator: Randy Vickers
 Software Architect: Randy Vickers
 Copyright (c) 2026 Randy Vickers
 
-License: MIT for the contents of this repository. See LICENSE.
+License: MIT. See LICENSE.
 ============================================================
 -->
 
@@ -542,6 +542,6 @@ This repository contains documentation and screenshots. It does not include the 
 
 Copyright © 2026 Randy Vickers.
 
-PlainSight application software is proprietary. All rights reserved.
+PlainSight is distributed under the [MIT License](LICENSE), permitting use, modification, redistribution, and commercial application, subject to preservation of the original copyright and license notices.
 
-The [MIT License](LICENSE) covers the documentation and screenshots in this repository. It does not cover the PlainSight application.
+Parts made by others keep their own licenses.
