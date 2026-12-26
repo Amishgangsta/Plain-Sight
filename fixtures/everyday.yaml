@@ -1,0 +1,86 @@
+# ============================================================
+# ORIGINAL SOFTWARE
+#
+# Creator: Randy Vickers
+# Software Architect: Randy Vickers
+# Copyright (c) 2026 Randy Vickers
+#
+# License: MIT (see the LICENSE file)
+# PlainSight is distributed under the MIT License, permitting use,
+# modification, redistribution, and commercial application, subject to
+# preservation of the original copyright and license notices.
+# ============================================================
+%YAML 1.2
+---
+# The settings of a small tea shop.
+shop:
+  name: Leaf and Cup
+  motto: 'Tea for every day'
+  greeting: "Welcome!\nPlease come in."
+  opened: 2021-04-17
+  open_on_sundays: no
+  newsletter: true
+  old_site: false
+  fax: null
+  mobile: ~
+  notes:
+
+server:
+  address: shop.example.com
+  port: 8080
+  timeout_seconds: 2.5
+  largest_upload: 0x200000
+  file_rights: 0o640
+  visitors_at_most: 1e3
+  wait_at_most: .inf
+
+# Used again further down.
+defaults: &standard
+  currency: EUR
+  tax: 0.19
+  languages: [en, de]
+  rounding: {places: 2, upwards: false}
+
+products:
+  - name: Green tea
+    price: 4.50
+    tags:
+      - new
+      - organic
+  - name: Black tea
+    price: 3.90
+    tags: []
+  - &gift
+    name: Gift box
+    price: 19.00
+
+branches:
+  north:
+    <<: *standard
+    city: Hamburg
+  south:
+    <<: *standard
+    city: Munich
+    tax: 0.07
+
+featured: *gift
+
+messages:
+  receipt: |
+    Thank you for your order.
+    See you soon.
+  about: >-
+    We are a small shop
+    that sells tea.
+  footer: >+
+    Kind regards
+  long_line: this sentence goes on
+    over two lines
+
+special:
+  ? [north, south]
+  : shared delivery
+  code: !!str 1234
+  secret_key: !Ref ShopKey
+  windows_folder: 'C:\new\shop'
+  empty_group: {}

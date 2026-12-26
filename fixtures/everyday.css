@@ -1,0 +1,53 @@
+/*
+ * ============================================================
+ * ORIGINAL SOFTWARE
+ *
+ * Creator: Randy Vickers
+ * Software Architect: Randy Vickers
+ * Copyright (c) 2026 Randy Vickers
+ *
+ * License: MIT (see the LICENSE file)
+ * PlainSight is distributed under the MIT License, permitting use,
+ * modification, redistribution, and commercial application, subject to
+ * preservation of the original copyright and license notices.
+ * ============================================================
+ */
+@import url("base.css");
+
+:root {
+  --accent: #b84a14;
+}
+
+body {
+  margin: 0;
+  font: 16px/1.5 Georgia, serif;
+  color: #222;
+}
+
+.card, .card > h2 {
+  display: flex;
+  padding: 10px 20px;
+  border: 1px solid var(--accent);
+  border-radius: 8px;
+}
+
+a:hover {
+  color: var(--accent);
+  text-decoration: underline;
+}
+
+#menu li:nth-child(2n+1)::before {
+  content: "•";
+}
+
+@media (max-width: 600px) {
+  .card {
+    display: none !important;
+  }
+}
+
+@keyframes pop {
+  from { opacity: 0; }
+  50% { transform: scale(1.2); }
+  to { opacity: 1; }
+}

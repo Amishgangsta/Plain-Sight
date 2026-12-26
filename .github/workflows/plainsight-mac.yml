@@ -1,0 +1,55 @@
+# ============================================================
+# ORIGINAL SOFTWARE
+#
+# Creator: Randy Vickers
+# Software Architect: Randy Vickers
+# Copyright (c) 2026 Randy Vickers
+#
+# License: MIT (see the LICENSE file)
+# PlainSight is distributed under the MIT License, permitting use,
+# modification, redistribution, and commercial application, subject to
+# preservation of the original copyright and license notices.
+# ============================================================
+# Checks the finished Mac apps of a release (Apple silicon and Intel) on GitHub's Mac computers by driving the app.
+# Started by hand only: Actions → "PlainSight Mac check".
+name: PlainSight Mac check
+on:
+  workflow_dispatch:
+    inputs:
+      release:
+        description: Release whose Mac apps are checked
+        default: v1.3.0
+        required: true
+permissions:
+  contents: read
+jobs:
+  check:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: macos-15, arch: arm64, machine: arm64 }
+          - { runner: macos-15-intel, arch: x64, machine: x86_64 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: npm ci --no-audit --no-fund --ignore-scripts
+        working-directory: desktop
+      - name: Download the app
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE: ${{ inputs.release }}
+        run: |
+          gh release download "$RELEASE" --repo "$GITHUB_REPOSITORY" --pattern 'PlainSight-*-mac-${{ matrix.arch }}.zip' --dir dist
+          shasum -a 256 dist/*.zip
+      - name: Unpack and drive the app
+        run: |
+          sw_vers
+          [ "$(uname -m)" = "${{ matrix.machine }}" ]
+          ditto -x -k dist/PlainSight-*-mac-${{ matrix.arch }}.zip app
+          /usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' app/PlainSight.app/Contents/Info.plist
+          node desktop/check.mjs "$PWD/app/PlainSight.app/Contents/MacOS/PlainSight"

@@ -1,0 +1,22 @@
+<!--
+============================================================
+ORIGINAL SOFTWARE
+
+Creator: Randy Vickers
+Software Architect: Randy Vickers
+Copyright (c) 2026 Randy Vickers
+
+License: MIT (see the LICENSE file)
+PlainSight is distributed under the MIT License, permitting use,
+modification, redistribution, and commercial application, subject to
+preservation of the original copyright and license notices.
+============================================================
+-->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
+  <rect x="4" y="4" width="120" height="120" rx="24" fill="#1d2b3a"/>
+  <text x="30" y="68" font-family="DejaVu Sans Mono, monospace" font-size="34" font-weight="bold" fill="#7fb3e6">{ }</text>
+  <circle cx="74" cy="70" r="26" fill="none" stroke="#f2c14e" stroke-width="9"/>
+  <line x1="93" y1="89" x2="112" y2="108" stroke="#f2c14e" stroke-width="12" stroke-linecap="round"/>
+  <rect x="58" y="62" width="32" height="5" rx="2" fill="#ffffff"/>
+  <rect x="58" y="73" width="22" height="5" rx="2" fill="#ffffff"/>
+</svg>

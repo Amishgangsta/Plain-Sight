@@ -27,11 +27,16 @@ License: MIT. See LICENSE.
 </p>
 
 <p align="center">
+  <a href="#open-source"><img alt="Open source, MIT License" src="https://img.shields.io/badge/open%20source-MIT%20License-2ea043?style=flat-square"></a>
   <img alt="Linux · Windows · macOS" src="https://img.shields.io/badge/Linux%20%C2%B7%20Windows%20%C2%B7%20macOS-desktop-2d81ff?style=flat-square">
   <img alt="35 file types" src="https://img.shields.io/badge/file%20types-35-f5a623?style=flat-square">
   <img alt="10 human languages" src="https://img.shields.io/badge/human%20languages-10-2d81ff?style=flat-square">
   <img alt="Analysis runs on your computer" src="https://img.shields.io/badge/analysis-on%20your%20computer-2ea043?style=flat-square">
   <a href="https://github.com/Amishgangsta/Plain-Sight/releases/latest"><img alt="Download" src="https://img.shields.io/badge/download-releases-2d81ff?style=flat-square"></a>
+</p>
+
+<p align="center">
+  <strong>PlainSight is open source.</strong> The complete source code is in this repository, under the <a href="LICENSE">MIT License</a>.
 </p>
 
 <p align="center">
@@ -94,7 +99,7 @@ License: MIT. See LICENSE.
 
 ## See Beyond the Code
 
-PlainSight is a cross-platform software analysis and code comprehension application for **Windows, macOS and Linux**.
+PlainSight is an open-source, cross-platform software analysis and code comprehension application for **Windows, macOS and Linux**.
 
 Supporting **35 file types, 10 human languages and nine interactive views**, PlainSight transforms complex source code, assembly, configuration files and browser network recordings into understandable, everyday language.
 
@@ -534,7 +539,37 @@ Download [SHA256SUMS.txt](https://github.com/Amishgangsta/Plain-Sight/releases/d
 
 The desktop build system packages the required analysis components.
 
-This repository contains documentation, screenshots and installers. It does not include the application source.
+---
+
+## Open Source
+
+**PlainSight is open source under the [MIT License](LICENSE).** This repository contains the complete source code of PlainSight 1.3.0: the application, the readers for all 35 file types, the ten languages, the desktop build system and the tests. The installers are made from it.
+
+You may read it, use it, change it, share it and sell it, as long as you keep the copyright and license notices.
+
+### Run from Source
+
+These steps are for Linux. You need Python 3.11 or newer with `python3-venv`, `g++`, Chrome or Chromium, and Zenity. Reading JavaScript also needs Node.js.
+
+```sh
+git clone https://github.com/Amishgangsta/Plain-Sight.git
+cd Plain-Sight
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+./plainsight
+```
+
+### Find Your Way Around
+
+| To learn about | Read |
+|---|---|
+| Using PlainSight, in two minutes | [Quick guide](GUIDE.md) |
+| Every view, every language and the command line | [Manual](docs/MANUAL.md) |
+| Building the Linux, Windows and macOS apps | [The desktop app](docs/MANUAL.md#the-desktop-app) |
+| Running the tests | [Tests](docs/MANUAL.md#tests) |
+| What each part of the code does | [How it is built](docs/MANUAL.md#how-it-is-built) |
+
+Report a problem in [Issues](https://github.com/Amishgangsta/Plain-Sight/issues). Ask questions and share ideas in [Discussions](https://github.com/Amishgangsta/Plain-Sight/discussions).
 
 ---
 
@@ -562,6 +597,6 @@ This repository contains documentation, screenshots and installers. It does not 
 
 Copyright © 2026 Randy Vickers.
 
-PlainSight is distributed under the [MIT License](LICENSE), permitting use, modification, redistribution, and commercial application, subject to preservation of the original copyright and license notices.
+PlainSight is open source. It is distributed under the [MIT License](LICENSE), permitting use, modification, redistribution, and commercial application, subject to preservation of the original copyright and license notices.
 
-Parts made by others keep their own licenses.
+Parts made by others keep their own licenses. They are listed in [desktop/THIRD-PARTY.md](desktop/THIRD-PARTY.md) and [vendor](vendor).

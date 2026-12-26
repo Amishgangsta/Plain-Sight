@@ -1,0 +1,14 @@
+FileLens/
+.venv/
+__pycache__/
+node_modules/
+*.png
+progress.txt
+*.desktop
+!/plainsight.desktop
+desktop/cache/
+desktop/stage/
+desktop/release/
+desktop/node_modules
+!desktop/build/**/*.png
+!docs/images/*.png

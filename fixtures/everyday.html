@@ -1,0 +1,53 @@
+<!--
+============================================================
+ORIGINAL SOFTWARE
+
+Creator: Randy Vickers
+Software Architect: Randy Vickers
+Copyright (c) 2026 Randy Vickers
+
+License: MIT (see the LICENSE file)
+PlainSight is distributed under the MIT License, permitting use,
+modification, redistribution, and commercial application, subject to
+preservation of the original copyright and license notices.
+============================================================
+-->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>Tea shop</title>
+  <link rel="stylesheet" href="shop.css">
+  <style>
+    .price { color: green; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <nav>
+    <a href="/">Home</a>
+    <a href="https://example.com/help" target="_blank">Help</a>
+  </nav>
+  <main>
+    <h1>Our tea</h1>
+    <p>Fresh every <b>morning</b>.</p>
+    <img src="tea.jpg" alt="A cup of tea">
+    <form action="/order" method="post">
+      <label for="kind">Kind</label>
+      <select id="kind" name="kind"><option selected>Green</option><option>Black</option></select>
+      <input type="number" name="count" min="1" max="9" required>
+      <button type="submit" onclick="count()">Order</button>
+    </form>
+    <table>
+      <tr><th>Tea</th><th>Price</th></tr>
+      <tr><td>Green</td><td class="price">3</td></tr>
+    </table>
+  </main>
+  <script>
+    let orders = 0;
+    function count() {
+      orders += 1;
+      document.title = "Orders: " + orders;
+    }
+  </script>
+</body>
+</html>

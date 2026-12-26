@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<!-- ============================================================
+ ORIGINAL SOFTWARE
+
+ Creator: Randy Vickers
+ Software Architect: Randy Vickers
+ Copyright (c) 2026 Randy Vickers
+
+ License: MIT (see the LICENSE file)
+ PlainSight is distributed under the MIT License, permitting use,
+ modification, redistribution, and commercial application, subject to
+ preservation of the original copyright and license notices.
+============================================================ -->
+<?xml-stylesheet type="text/xsl" href="shop.xsl"?>
+<!DOCTYPE shop [
+  <!ENTITY owner "Green Leaf Teas">
+  <!ELEMENT shop (settings, categories, products, delivery, about)>
+  <!ELEMENT name (#PCDATA)>
+  <!ATTLIST category id ID #REQUIRED>
+  <!ATTLIST product id ID #REQUIRED
+                    category IDREF #REQUIRED
+                    size (small|large) "small">
+]>
+<shop xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:noNamespaceSchemaLocation="shop.xsd">
+  <!-- How the shop runs -->
+  <settings>
+    <name>&owner;</name>
+    <open>true</open>
+    <tax currency="EUR">0.19</tax>
+    <theme/>
+    <note xsi:nil="true"/>
+    <hours>
+      <day name="monday" from="9" to="17"/>
+      <day name="friday" from="9" to="20"/>
+    </hours>
+  </settings>
+
+  <categories>
+    <category id="tea">Tea &amp; herbs</category>
+    <category id="cups">Cups</category>
+  </categories>
+
+  <products>
+    <product id="p1" category="tea">
+      <name xml:lang="de">Gr&#252;ner Tee</name>
+      <price currency="EUR">12.50</price>
+      <stock>40</stock>
+      <tags>
+        <tag>green</tag>
+        <tag>organic</tag>
+      </tags>
+    </product>
+    <product id="p2" category="cups" size="large">
+      <name>Stone cup</name>
+      <price currency="EUR">8</price>
+      <stock>0</stock>
+      <description><![CDATA[Holds <300 ml> & keeps heat.]]></description>
+    </product>
+    <product id="p3" category="tea">
+      <name>Mint</name>
+      <price currency="EUR">4.20</price>
+      <stock>125</stock>
+    </product>
+  </products>
+
+  <delivery free-from="30">
+    <area code="DE">
+      <days>2</days>
+      <cost currency="EUR">4.90</cost>
+    </area>
+    <area code="AT">
+      <days>4</days>
+      <cost currency="EUR">7</cost>
+    </area>
+  </delivery>
+
+  <about>
+    <p>We sell <em>fresh</em> tea since &#169; 2019.</p>
+    <opening xml:space="preserve">Mon  -  Fri</opening>
+    <?printer two-sided?>
+  </about>
+</shop>

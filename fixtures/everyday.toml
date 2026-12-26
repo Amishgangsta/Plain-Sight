@@ -1,0 +1,83 @@
+# ============================================================
+# ORIGINAL SOFTWARE
+#
+# Creator: Randy Vickers
+# Software Architect: Randy Vickers
+# Copyright (c) 2026 Randy Vickers
+#
+# License: MIT (see the LICENSE file)
+# PlainSight is distributed under the MIT License, permitting use,
+# modification, redistribution, and commercial application, subject to
+# preservation of the original copyright and license notices.
+
+# Settings of the program that runs a small tea shop.
+title = "Tea Shop"
+version = "1.4.0"
+opened = 2019-03-14
+last_change = 2026-11-02T17:45:00Z
+shop.owner = "Ada Miller"
+"tax rate" = 0.19
+
+[opening]
+days = ["Monday", "Tuesday", "Friday"]
+from = 09:00:00
+until = 18:30:00
+closed_on_holidays = true
+
+[till]
+port = 0x1F90
+file_rights = 0o644
+lamp_pattern = 0b1010
+largest_sale = 1_000_000
+discount = -5
+greeting = 'Welcome to C:\tea'
+farewell = """
+Thank you for your visit.
+See you soon."""
+receipt_line = "Total:\t{sum}"
+
+[stock]
+warn_below = 3
+reorder = false
+highest_price = inf
+checked_at = 2026-12-01T08:15:00+01:00
+suppliers = [
+    "Green Leaf",
+    "Hill Farm",
+]
+shelves = [
+    [1, 2, 3],
+    ["top", "bottom"],
+]
+
+[stock.scale]
+unit = "gram"
+precision = 5e-1
+serial = { port = "COM3", speed = 9600 }
+printer = {
+    name = "label",
+    width = 58,
+}
+
+[mail]
+server = "mail.example.com"
+use_tls = true
+password_from = "SHOP_MAIL_PASSWORD"
+recipients = []
+report.daily = true
+report.send_at = 19:00:00
+
+# One table for each thing the shop sells.
+
+[[product]]
+name = "Green tea"
+price = 4.5
+tags = ["green", "new"]
+
+[[product]]
+name = "Black tea"
+price = 3.9
+
+[product.origin]
+country = "India"
+picked = 2026-05-20
