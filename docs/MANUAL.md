@@ -1172,7 +1172,7 @@ The desktop app contains everything it needs, including Python and the C++ parse
 ```sh
 cd desktop
 npm ci
-npm run dist:linux   # AppImage and .deb
+npm run dist:linux  # AppImage, .zsync and .deb on Linux x86-64
 npm run dist:win     # Windows installer; also works on Linux
 npm run dist:mac     # on a Mac: Apple silicon and Intel
 ```
@@ -1180,6 +1180,36 @@ npm run dist:mac     # on a Mac: Apple silicon and Intel
 The results are in `desktop/release`. `prepare.py` downloads fixed versions of each part and checks them. The Windows and macOS apps are not signed, so those systems ask before the first start.
 
 `node check.mjs PROGRAM`, run in `desktop`, opens a built app and goes through every language and every view.
+
+### Preparing a release with external update support
+
+The Linux build requires binutils, dpkg, squashfs-tools, zsync (including
+`zsyncmake`) and FUSE 2 support to run the AppImage. Run the build from
+`desktop` on Linux x86-64. It checks the embedded GitHub update address, the
+desktop entry, the complete zsync block table and the Debian package.
+Only after these checks succeed does it create `release/linux-<version>`.
+Move any previous build of that version aside before rebuilding.
+
+Run these checks from `desktop` before publishing.
+
+```sh
+python3 -m unittest test_linux_release
+python3 linux_release.py verify
+node check.mjs "$PWD"/release/linux-*/PlainSight-*-x86_64.AppImage
+```
+
+Use the AppImage path for the release being tested if several versions exist.
+Install the DEB in a clean environment and launch PlainSight. Test an update
+with AppImageUpdate and compare the updated file with the published SHA-256.
+To verify packages built separately, put the three trusted Linux artifacts
+in `release` and run `python3 linux_release.py stage`. Verification runs the
+AppImage, so only use files from a trusted build.
+
+The release tag is `v` followed by the package version. Upload the AppImage,
+its matching `.AppImage.zsync` file, the DEB and `SHA256SUMS.txt` together
+before marking the release as latest. External update tools check GitHub.
+PlainSight itself makes no update requests. AppImages without an embedded
+update address need one manual download. Bandwidth savings vary by release.
 
 ## File Lens
 

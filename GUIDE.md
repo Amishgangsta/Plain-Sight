@@ -12,7 +12,7 @@ modification, redistribution, and commercial application, subject to
 preservation of the original copyright and license notices.
 ============================================================
 -->
-# PlainSight 1.3: quick guide
+# PlainSight 1.4 quick guide
 
 PlainSight reads code and tells you, step by step in everyday language, what it does. The original
 code stays beside the explanation, and every sentence links back to the line it came from.
@@ -34,6 +34,12 @@ other languages it shows the programmer's own comment where there is one.
 - A **HAR file** (a browser network recording, such as File Lens's `network.har`) opens with one section per
   request. Scrambled (base64) answers are decoded, so you can read them. Type any text in the filter box, such as part
   of a web address, to find the entries whose answers contain it.
+
+### Opening File Lens answers
+
+Open a `.answers.json` file from File Lens to start on the **Answers** page.
+Select **See proof** under an answer to check the evidence. When matching recovered
+code or a matching recording is available, you can open it from the same page.
 
 ## The buttons along the top
 
@@ -75,5 +81,10 @@ the code.
 
 ## Update or reinstall
 
-With the desktop app, install the newer file over the old one. If you run PlainSight from its folder on Linux, run `./install.sh` in the PlainSight folder after `git pull`. It sets up its tools, adds the menu entry and pins
+Starting with the 1.4.0 Linux AppImage, compatible external update tools can
+check GitHub for new releases and reuse unchanged parts of your download.
+If your older AppImage has no update information, download the new AppImage
+manually once. PlainSight itself does not check for updates.
+
+You can still install the newer desktop package manually. If you run PlainSight from its folder on Linux, run `./install.sh` in the PlainSight folder after `git pull`. It sets up its tools, adds the menu entry and pins
 the taskbar icon.

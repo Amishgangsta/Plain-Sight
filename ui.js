@@ -14,7 +14,7 @@ const $=q=>document.querySelector(q)
 let token=location.hash.slice(1)
 // The desktop window gets its key once from the reader, so the key never appears on the Chrome command line.
 const ready=token?Promise.resolve():fetch('/claim',{method:'POST'}).then(r=>r.json()).then(j=>{token=j.key||''})
-let doc,fn,mode='split',selected,busy=false,stale=false,pendingAsk=''
+let doc,fn,wanted='',mode='split',selected,busy=false,stale=false,pendingAsk=''
 const put=(p,t,s,cls='')=>{let e=document.createElement(t);e.textContent=s;e.className=cls;p.append(e);return e}
 const button=(p,t,run,cls='')=>{let e=put(p,'button',t,cls);e.onclick=run;return e}
 const request=async(route,body)=>{await ready;return (await fetch('/'+route,{method:'POST',headers:{'X-Key':token},...(body?{body:JSON.stringify(body)}:{})})).json()}
@@ -70,9 +70,11 @@ const viewOf=build=>build?.view||(['JSON','HAR'].includes(build?.standard)?'sect
 const isHar=()=>doc?.build?.standard==='HAR'
 const desc=s=>s.replace(/^Leave this function and return /,'Return ').replace(' items of 1 byte(s)',' bytes')
 const lockLanguages=on=>{for(const s of document.querySelectorAll('#languages select'))s.disabled=on}
+// Code that File Lens worked out from a program is not its original source.
+const recovered=()=>doc?.answered&&doc.files[doc.index].startsWith('code/')
 function sourceTitle(){
  const kind={JSON:'JSON',JavaScript:'JavaScript',HAR:tx('HAR, answers decoded')}[doc?.build?.standard]||(doc?.build?.syntax?doc.build.standard:'C++')
- $('#source small').textContent=(doc?tx('Original {0}',kind)+'　 /　 ':'')+tx('Read only')
+ $('#source small').textContent=(doc?tx(recovered()?'Recovered {0}':'Original {0}',kind)+'　 /　 ':'')+tx('Read only')
 }
 function protectNames(){
  I18N.learn(doc.said)
@@ -95,8 +97,8 @@ async function openDoc(route){
   const prev=route==='reload'?fn?.usr:null
   if(doc?.version!==r.version)catalog.clear()
   remember(r);doc=r;stale=false;$('#find').value=''
-  $('#path').textContent=r.root+' / '+r.files[r.index]
-  $('#revision').textContent=r.hash?'SHA-256   '+r.hash.slice(0,10):''
+  $('#path').textContent=r.answers?tx('From File Lens')+' / '+r.answers.path.replace(/^\/+/,''):r.root+' / '+r.files[r.index]
+  $('#revision').textContent=r.hash?'SHA-256   '+(r.answers?r.answers.sha256:r.hash).slice(0,10):''
   if(r.error){r.functions=[];r.code=[];r.issues=[r.error]}
   protectNames()
   notice(()=>[
@@ -106,10 +108,15 @@ async function openDoc(route){
    r.cut?tx('File inventory truncated.'):'',
    r.inferredIncludes?.length?tx('Inferred include folders: {0}',r.inferredIncludes.join(', ')):''
   ].filter(Boolean).join('  ·  '))
+  // The answers from File Lens open on their own page. The files they are about open as before.
+  if(r.answers)mode='answers'
+  else if(mode==='answers')mode=wanted||'split'
+  wanted=''
+  $('[data-mode=answers]').hidden=!r.answered
   fn=r.functions.find(x=>x.usr===prev)||r.functions.find(isStart)||r.functions[0]
   selected=fn?.rows[0]
   sidebar();render()
-  state(()=>r.error?tx('Could not analyze file'):[tx('{0} lines',r.code.length),tx({sections:'{0} sections',routines:'{0} routines',functions:'{0} functions'}[viewOf(r.build)],r.functions.length),r.build?.standard||'C++20',tx('Source only')].join('  ·  '))
+  state(()=>r.error?tx('Could not analyze file'):r.answers?tx('Answers from {0}',r.answers.madeBy)+'  ·  '+tx(r.answers.kind==='program'?'Nothing was run':'Recorded earlier'):[tx('{0} lines',r.code.length),tx({sections:'{0} sections',routines:'{0} routines',functions:'{0} functions'}[viewOf(r.build)],r.functions.length),r.build?.standard||'C++20',tx('Source only')].join('  ·  '))
   sourceTitle()
  }catch(e){notice(()=>e.message==='Cannot read project'?tx(e.message):errorText(e.message));state('Could not open source')}
  finally{busy=false;$('progress').hidden=true;for(let b of document.querySelectorAll('button'))b.disabled=false;lockLanguages(false)}
@@ -117,12 +124,14 @@ async function openDoc(route){
 function sidebar(){
  const query=$('#find').value.toLowerCase()
  $('#files').replaceChildren();$('#functions').replaceChildren()
- $('#count').textContent=tx('Files')+'  /  '+doc.files.length
+ $('#count').textContent=doc.answered?tx('From File Lens'):tx('Files')+'  /  '+doc.files.length
+ $('#fc').hidden=!!doc.answers
  $('#fc').textContent=tx({sections:'Sections',routines:'Routines',functions:'Functions'}[viewOf(doc.build)])+'  /  '+doc.functions.length
  let n=0
  doc.files.forEach((file,i)=>{
-  if(!file.toLowerCase().includes(query)||++n>300)return
-  button($('#files'),file,()=>openDoc('select/'+i),doc.index===i?'active':'').title=file
+  const name=doc.answered&&!i?tx('Answers'):file
+  if(!name.toLowerCase().includes(query)||++n>300)return
+  button($('#files'),name,()=>openDoc('select/'+i),doc.index===i?'active':'').title=file
  })
  if(n>300)put($('#files'),'p',tx('Filter to see more files'),'muted')
  doc.functions.forEach(f=>{
@@ -211,6 +220,7 @@ function render(){
  }
  $('#panes').classList.toggle('single',mode!=='split')
  a.hidden=mode==='code';$('#source').hidden=!['split','code'].includes(mode)&&!!fn
+ if(mode==='answers'){answersPage(a);return}
  if(!fn){a.hidden=true;$('#panes').classList.add('single')}
  $('h1').textContent=fn?nice(fn):tx('Source file')
  $('#kind').textContent=tx(!fn?'No function bodies found':doc.issues.length?'Partial analysis':fn.rows.some(r=>r.tag==='Review')?'Includes unresolved logic':'Source analysis')
@@ -273,7 +283,13 @@ function render(){
  if(selected&&!$('#source').hidden)showRow(selected)
 }
 for(const id of ['file','folder','demo','reload'])$('#'+id).onclick=()=>openDoc(id)
-for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{if(doc){mode=b.dataset.mode;render()}}
+for(const b of document.querySelectorAll('[data-mode]'))b.onclick=()=>{
+ if(!doc)return
+ // From the answers, the other pages show the first of the files the answers are about.
+ if(b.dataset.mode==='answers'&&!doc.answers)openDoc('select/0')
+ else if(b.dataset.mode!=='answers'&&doc.answers)openUnderneath(b.dataset.mode)
+ else{mode=b.dataset.mode;render()}
+}
 $('#find').oninput=()=>{if(doc)sidebar()}
 let checking=false
 setInterval(async()=>{
@@ -387,6 +403,54 @@ function classOverview(a){
  }
 }
 let reportScope='project'
+// The first page for a program or web recording that File Lens explains: its answers, each with a proof that opens below it.
+const TAGS={fact:['Fact','read from the file'],says:['It says','its own words, not proven'],can:['It can','able to, not seen doing it'],did:['It did','seen in the recording'],none:['Not found','looked for, not there'],unknown:['Unknown','cannot be told from this file']}
+function answersPage(a){
+ const r=doc.answers
+ $('h1').textContent=r.title
+ $('#kind').textContent=r.label
+ a.hidden=false;$('#source').hidden=true;$('#panes').classList.add('single')
+ put(a,'p',r.intro,'intro')
+ const key=put(a,'div','','key')
+ for(const [id,[label,meaning]] of Object.entries(TAGS)){
+  const item=put(key,'span','');put(item,'span',tx(label),'tag '+id);item.append(tx(meaning))
+ }
+ for(const q of r.questions){
+  const box=put(a,'section','','q');put(box,'h3',q.title)
+  const list=put(box,'ul','')
+  for(const x of q.answers){
+   const li=put(list,'li','');put(li,'span',tx(TAGS[x.tag][0]),'tag '+x.tag);put(li,'span',x.text)
+   if(!x.proof.length)continue
+   const link=x.tag==='none'?tx('Where it looked'):x.tag==='unknown'?tx('Why'):x.tag!=='did'?tx('See proof'):x.proof.length===1?tx('See request'):tx('See requests')
+   const why=button(li,link,()=>{
+    const open=li.querySelector('.shown')
+    if(open)open.remove();else put(li,'div',x.proof.join('\n'),'shown')
+    why.textContent=open?link:tx('Hide');why.setAttribute('aria-expanded',String(!open))
+   },'proof')
+   why.setAttribute('aria-expanded','false')
+  }
+ }
+ const more=put(a,'div','','more')
+ if(doc.files.length>1||doc.code_state)button(more,tx(r.kind==='program'?'See the recovered code':'See the whole recording'),()=>openUnderneath('split'),'primary')
+ button(more,tx('Save these answers on this computer'),()=>{
+  const text=[r.title+' ('+r.label+')',r.path,'SHA-256 '+r.sha256,'',r.intro,...r.questions.flatMap(q=>['',q.title,...q.answers.flatMap(x=>['- '+tx(TAGS[x.tag][0])+': '+x.text,...x.proof.map(p=>'      '+p)])]),'',tx('Answers from {0}',r.madeBy)].join('\n')+'\n'
+  const url=URL.createObjectURL(new Blob([text],{type:'text/plain;charset=utf-8'}))
+  const link=document.createElement('a')
+  link.href=url;link.download=r.title.replace(/[^\w.-]+/g,'-')+'-answers.txt';link.click()
+  setTimeout(()=>URL.revokeObjectURL(url),3000)
+ },'jump')
+}
+async function openUnderneath(next){
+ // File Lens recovers a program's code after it has written the answers, so look again.
+ if(doc.files.length<2)await openDoc('select/0')
+ if(doc.files.length<2){
+  notice(()=>tx(doc.code_state==='working'?'File Lens is still recovering the code. Try again in a moment.':doc.code_state==='failed'?'File Lens could not recover the code of this program.':doc.code_state==='stopped'?'File Lens was closed before the code was ready. Choose Explain this again in File Lens.':'There are no other files to show.'))
+  return
+ }
+ wanted=next
+ // A program starts at its main function, when that one has a name.
+ await openDoc('select/'+Math.max(1,doc.files.findIndex(f=>/_main\.c$/.test(f))))
+}
 function report(a){
  $('h1').textContent=tx('Reader report')
  $('#kind').textContent=tx('Snapshot')+' · '+tx('{0} / {1} files indexed',catalog.size,doc.files.length)

@@ -12,7 +12,7 @@
 # ============================================================
 import shutil, tempfile, json, queue, subprocess, sys, secrets, threading, time, os, re
 from pathlib import Path
-import filetypes, languages
+import answers, filetypes, languages
 from platforms import QUIET, is_junction, javascript, node, own_group, python, reader_env
 from assistant_api import handle
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -104,6 +104,12 @@ class Project:
         self.stamps = {}
         self.snapshot_lock = threading.Lock()
         self.root = p if p.is_dir() else p.parent
+        found = answers.read(p) if p.is_file() else None
+        self.answers = p.name if found else None
+        if found:
+            self.with_answers(found[0])
+            self.selected = 0
+            return
         if p.is_dir():
             inv = inventory(p)
             self.files = inv["files"]
@@ -124,6 +130,33 @@ class Project:
         tries = (lambda f: f in ("main.cpp", "main.cc", "main.cxx"), lambda f: f.endswith((".cpp", ".cc", ".cxx")), lambda f: f in filetypes.STARTS)
         self.selected = next((i for i in map(found, tries) if i is not None), 0)
 
+    def with_answers(self, found):
+        """The answers from File Lens come first, then the files they are about. File Lens may still be adding those."""
+        files, self.cut = answers.about(self.root, self.answers, found, inventory)
+        self.files = [self.answers] + [f for f in files if filetypes.offered(f)]
+
+    def read_answers(self, select):
+        p = self.root / self.answers
+        before = stamp([p])
+        found = answers.read(p)
+        if not found:
+            raise ValueError("The answers from File Lens are incomplete.")
+        self.with_answers(found[0])
+        with self.snapshot_lock:
+            self.stamps = {0: ([p], before)}
+            if select:
+                self.selected = 0
+        return dict(
+            answers=found[0],
+            code_state=answers.code_state(self.root),
+            hash=found[1],
+            functions=[],
+            classes=[],
+            issues=[],
+            code=[],
+            build=dict(standard="File Lens", macros=[], source=None),
+        )
+
     def file(self, i):
         if not 0 <= i < len(self.files):
             raise ValueError("Select a file from the project.")
@@ -143,6 +176,8 @@ class Project:
         return p
 
     def analyze(self, i, force=False, select=True):
+        if self.answers and i == 0:
+            return dict(self.read_answers(select), answered=True, **self.about(0))
         p = self.file(i)
         entry = (self.root, p)
         suffix = p.suffix.lower()
@@ -179,14 +214,10 @@ class Project:
                 self.stamps[i] = record[1:]
             if select:
                 self.selected = i
-        return dict(
-            record[0],
-            version=self.version,
-            files=self.files,
-            index=i,
-            cut=self.cut,
-            root=self.root.as_posix(),
-        )
+        return dict(record[0], answered=bool(self.answers), **self.about(i))
+
+    def about(self, i):
+        return dict(version=self.version, files=self.files, index=i, cut=self.cut, root=self.root.as_posix())
 
     def changed(self, i):
         if i not in self.stamps:

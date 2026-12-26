@@ -6,7 +6,10 @@ Creator: Randy Vickers
 Software Architect: Randy Vickers
 Copyright (c) 2026 Randy Vickers
 
-License: MIT. See LICENSE.
+License: MIT (see the LICENSE file)
+PlainSight is distributed under the MIT License, permitting use,
+modification, redistribution, and commercial application, subject to
+preservation of the original copyright and license notices.
 ============================================================
 -->
 
@@ -453,9 +456,12 @@ Together, they provide a workflow spanning discovery, investigation, comprehensi
 
 Both applications can operate independently.
 
+In PlainSight 1.4, open a File Lens `.answers.json` file to read the answers and inspect
+their supporting evidence. See the [quick guide](GUIDE.md#opening-file-lens-answers).
+
 | | Supported today |
 |---|---|
-| **PlainSight 1.3 on its own** | All 35 file types, on Linux, Windows and macOS |
+| **PlainSight on its own** | All 35 file types, on Linux, Windows and macOS |
 | **“View in PlainSight” button in File Lens 0.2.6** | C++ and its headers, JavaScript, JSON and HAR, on Linux |
 
 Open the other file types directly in PlainSight. The button in File Lens 0.2.6 works with a source copy of PlainSight and does not find an installed package.
@@ -512,18 +518,19 @@ Static analysis describes supported source behavior and possible execution paths
 
 ## Download and Install
 
-[PlainSight 1.3.0](https://github.com/Amishgangsta/Plain-Sight/releases/tag/v1.3.0) includes Python and all parsers. Choose the package for your system.
+See [GitHub Releases](https://github.com/Amishgangsta/Plain-Sight/releases) for the current installers, including Python and all parsers.
+Linux 1.4.0 includes File Lens Answers and AppImage update support. The Windows and Mac downloads remain at 1.3.0.
 
 | System | Download |
 |---|---|
-| Linux x86-64 | [AppImage](https://github.com/Amishgangsta/Plain-Sight/releases/download/v1.3.0/PlainSight-1.3.0-x86_64.AppImage) or [Debian / Ubuntu](https://github.com/Amishgangsta/Plain-Sight/releases/download/v1.3.0/PlainSight-1.3.0-amd64.deb) |
+| Linux x86-64 | [AppImage](https://github.com/Amishgangsta/Plain-Sight/releases/download/v1.4.0/PlainSight-1.4.0-x86_64.AppImage) or [Debian / Ubuntu](https://github.com/Amishgangsta/Plain-Sight/releases/download/v1.4.0/PlainSight-1.4.0-amd64.deb) |
 | Windows x64 | [Setup EXE](https://github.com/Amishgangsta/Plain-Sight/releases/download/v1.3.0/PlainSight-Setup-1.3.0.exe) |
 | macOS | [Apple silicon ZIP](https://github.com/Amishgangsta/Plain-Sight/releases/download/v1.3.0/PlainSight-1.3.0-mac-arm64.zip) or [Intel ZIP](https://github.com/Amishgangsta/Plain-Sight/releases/download/v1.3.0/PlainSight-1.3.0-mac-x64.zip) |
 
-Download [SHA256SUMS.txt](https://github.com/Amishgangsta/Plain-Sight/releases/download/v1.3.0/SHA256SUMS.txt) alongside your package. On Linux, run `sha256sum --ignore-missing -c SHA256SUMS.txt` and confirm your filename shows OK before continuing.
+Choose [Linux 1.4.0 checksums](https://github.com/Amishgangsta/Plain-Sight/releases/download/v1.4.0/SHA256SUMS.txt) or [Windows and Mac 1.3.0 checksums](https://github.com/Amishgangsta/Plain-Sight/releases/download/v1.3.0/SHA256SUMS.txt) alongside your package. On Linux, run `sha256sum --ignore-missing -c SHA256SUMS.txt` and confirm your filename shows OK before continuing.
 
-- AppImage — run `chmod +x PlainSight-1.3.0-x86_64.AppImage`, then `./PlainSight-1.3.0-x86_64.AppImage`.
-- Debian or Ubuntu — run `sudo apt install ./PlainSight-1.3.0-amd64.deb`.
+- AppImage — run `chmod +x PlainSight-1.4.0-x86_64.AppImage`, then `./PlainSight-1.4.0-x86_64.AppImage`.
+- Debian or Ubuntu — run `sudo apt install ./PlainSight-1.4.0-amd64.deb`.
 - Windows — run the Setup EXE. The app is not signed, so Windows shows a warning. Choose **More info**, then **Run anyway**.
 - Mac — unpack the ZIP and move PlainSight to Applications. The app is not signed, so macOS stops it the first time. Open **System Settings → Privacy & Security** and choose **Open Anyway**. If macOS says the app is damaged, run `xattr -dr com.apple.quarantine /Applications/PlainSight.app` in Terminal.
 
@@ -537,13 +544,16 @@ Download [SHA256SUMS.txt](https://github.com/Amishgangsta/Plain-Sight/releases/d
 | Windows | Installer |
 | macOS | Apple Silicon and Intel builds |
 
-The desktop build system packages the required analysis components.
+The 1.4.0 release build includes AppImage update information and a companion
+`.zsync` file. Compatible external tools can reuse existing data when downloading
+an update. PlainSight makes no update requests. See the [release instructions](docs/MANUAL.md#preparing-a-release-with-external-update-support)
+for Linux packaging and verification. Users of 1.3.0 need to download 1.4.0 manually once.
 
 ---
 
 ## Open Source
 
-**PlainSight is open source under the [MIT License](LICENSE).** This repository contains the complete source code of PlainSight 1.3.0: the application, the readers for all 35 file types, the ten languages, the desktop build system and the tests. The installers are made from it.
+**PlainSight is open source under the [MIT License](LICENSE).** This repository contains the complete source code of PlainSight 1.4.0, including the application, the readers for all 35 file types, the ten languages, the desktop build system and the tests. The installers are made from it.
 
 You may read it, use it, change it, share it and sell it, as long as you keep the copyright and license notices.
 

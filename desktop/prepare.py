@@ -92,7 +92,7 @@ FROM_PACK = ("asm", "bash", "c", "cobol", "css", "dart", "go", "html", "java", "
              "python", "r", "ruby", "rust", "smali", "swift", "toml", "tsx", "typescript", "wat", "xml")
 # The pack's own Swift parser misreads "try!" and "#" on Windows: build-swift-win.sh made this one.
 INSTEAD = {("win-x64", "swift"): ("prebuilt/swift-win-x64.pyd", "5ae22fd0d8819e57e6f025f20d8fab9dd5bbd7b7ec194d014b1438b9ec3d903e")}
-READER = ["VERSION", "analyze.py", "analyze_code.py", "analyze_har.py", "analyze_js.mjs", "analyze_json.py", "app.py", "assistant_api.py", "blocks.py",
+READER = ["VERSION", "answers.py", "analyze.py", "analyze_code.py", "analyze_har.py", "analyze_js.mjs", "analyze_json.py", "app.py", "assistant_api.py", "blocks.py",
           "build_settings.py", "filetypes.py", "grammars.py", "languages.py", "phrases.py", "platforms.py", "purpose.py", "index.html", "ui.js", "links.js", "grammar.js", "i18n.js", "messages_ui.js",
           "messages_code.js", "messages_data.js", "demo", "rules", "vendor"]
 # Parts of Python the reader never uses.

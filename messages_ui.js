@@ -12,6 +12,37 @@
 // ============================================================
 // Interface, report and error messages. Column order: en|de|es|pt-BR|fr|it|pl|zh-CN|ja|ru. See i18n.js.
 I18N.add('ui',String.raw`
+Answers|Antworten|Respuestas|Respostas|Réponses|Risposte|Odpowiedzi|回答|回答|Ответы
+From File Lens|Von File Lens|De File Lens|Do File Lens|De File Lens|Da File Lens|Z File Lens|来自 File Lens|File Lens から|Из File Lens
+Fact|Tatsache|Hecho|Fato|Fait|Fatto|Fakt|事实|事実|Факт
+read from the file|aus der Datei gelesen|leído del archivo|lido do arquivo|lu dans le fichier|letto dal file|odczytane z pliku|从文件中读取|ファイルから読み取ったもの|прочитано из файла
+It says|Es sagt|Dice|Ele diz|Il dit|Dice|Mówi|它自称|自称|Сообщает
+its own words, not proven|eigene Angabe, nicht bewiesen|sus propias palabras, sin comprobar|palavras dele, sem prova|ses propres mots, non prouvés|parole sue, non provate|własne słowa, bez dowodu|自己的说法，未经证实|自身の記載、未証明|собственные слова, не доказано
+It can|Es kann|Puede|Ele pode|Il peut|Può|Może|它能|可能|Может
+able to, not seen doing it|dazu fähig, nicht dabei gesehen|es capaz, no se le vio hacerlo|é capaz, não foi visto fazendo|en est capable, pas vu le faire|ne è capace, non visto farlo|potrafi, nie zaobserwowano|有能力，但未见其执行|能力はあるが、実行は未確認|способен, но не замечен за этим
+It did|Es hat|Hizo|Ele fez|Il a fait|Ha fatto|Zrobił|它做了|実行済み|Сделал
+seen in the recording|in der Aufzeichnung gesehen|visto en la grabación|visto na gravação|vu dans l’enregistrement|visto nella registrazione|widoczne w nagraniu|在记录中看到|記録で確認|видно в записи
+Not found|Nicht gefunden|No encontrado|Não encontrado|Non trouvé|Non trovato|Nie znaleziono|未找到|見つからず|Не найдено
+looked for, not there|gesucht, nicht vorhanden|se buscó, no está|procurado, não está lá|cherché, absent|cercato, non c’è|szukano, brak|已查找，不存在|探したが存在しない|искали, нет
+cannot be told from this file|aus dieser Datei nicht erkennbar|no se puede saber por este archivo|não dá para saber por este arquivo|ce fichier ne permet pas de le savoir|non si può sapere da questo file|nie wynika z tego pliku|无法从此文件得知|このファイルからは分からない|по этому файлу не определить
+See proof|Beleg ansehen|Ver la prueba|Ver a prova|Voir la preuve|Vedi la prova|Pokaż dowód|查看依据|根拠を見る|Показать доказательство
+Hide|Ausblenden|Ocultar|Ocultar|Masquer|Nascondi|Ukryj|隐藏|隠す|Скрыть
+Where it looked|Wo gesucht wurde|Dónde se buscó|Onde foi procurado|Où il a cherché|Dove ha cercato|Gdzie szukano|查找范围|探した場所|Где искали
+Why|Warum|Por qué|Por quê|Pourquoi|Perché|Dlaczego|原因|理由|Почему
+See request|Anfrage ansehen|Ver la solicitud|Ver a solicitação|Voir la requête|Vedi la richiesta|Pokaż żądanie|查看请求|リクエストを見る|Показать запрос
+See requests|Anfragen ansehen|Ver las solicitudes|Ver as solicitações|Voir les requêtes|Vedi le richieste|Pokaż żądania|查看请求|リクエストを見る|Показать запросы
+See the recovered code|Wiederhergestellten Code ansehen|Ver el código recuperado|Ver o código recuperado|Voir le code récupéré|Vedi il codice recuperato|Pokaż odzyskany kod|查看还原的代码|復元したコードを見る|Показать восстановленный код
+See the whole recording|Ganze Aufzeichnung ansehen|Ver toda la grabación|Ver a gravação inteira|Voir tout l’enregistrement|Vedi tutta la registrazione|Pokaż całe nagranie|查看完整记录|記録全体を見る|Показать всю запись
+Save these answers on this computer|Diese Antworten auf diesem Computer speichern|Guardar estas respuestas en este equipo|Salvar estas respostas neste computador|Enregistrer ces réponses sur cet ordinateur|Salva queste risposte su questo computer|Zapisz te odpowiedzi na tym komputerze|将这些回答保存到此电脑|この回答をこのコンピューターに保存|Сохранить эти ответы на этом компьютере
+Answers from {0}|Antworten von {0}|Respuestas de {0}|Respostas do {0}|Réponses de {0}|Risposte di {0}|Odpowiedzi z {0}|回答来自 {0}|{0} の回答|Ответы из {0}
+Nothing was run|Nichts wurde ausgeführt|No se ejecutó nada|Nada foi executado|Rien n’a été exécuté|Non è stato eseguito nulla|Niczego nie uruchomiono|未运行任何程序|何も実行していません|Ничего не запускалось
+Recorded earlier|Früher aufgezeichnet|Grabado antes|Gravado antes|Enregistré auparavant|Registrato in precedenza|Nagrane wcześniej|此前记录|以前に記録|Записано ранее
+File Lens is still recovering the code. Try again in a moment.|File Lens stellt den Code noch wieder her. Versuchen Sie es gleich noch einmal.|File Lens aún está recuperando el código. Inténtelo de nuevo en un momento.|O File Lens ainda está recuperando o código. Tente de novo daqui a pouco.|File Lens récupère encore le code. Réessayez dans un instant.|File Lens sta ancora recuperando il codice. Riprovi tra poco.|File Lens nadal odzyskuje kod. Spróbuj ponownie za chwilę.|File Lens 仍在还原代码。请稍后再试。|File Lens はまだコードを復元しています。少し待ってからもう一度お試しください。|File Lens ещё восстанавливает код. Повторите попытку чуть позже.
+File Lens could not recover the code of this program.|File Lens konnte den Code dieses Programms nicht wiederherstellen.|File Lens no pudo recuperar el código de este programa.|O File Lens não conseguiu recuperar o código deste programa.|File Lens n’a pas pu récupérer le code de ce programme.|File Lens non è riuscito a recuperare il codice di questo programma.|File Lens nie zdołał odzyskać kodu tego programu.|File Lens 无法还原此程序的代码。|File Lens はこのプログラムのコードを復元できませんでした。|File Lens не удалось восстановить код этой программы.
+File Lens was closed before the code was ready. Choose Explain this again in File Lens.|File Lens wurde geschlossen, bevor der Code fertig war. Wählen Sie in File Lens noch einmal „Erkläre das“.|File Lens se cerró antes de que el código estuviera listo. Vuelva a elegir «Explicar esto» en File Lens.|O File Lens foi fechado antes de o código ficar pronto. Escolha “Explicar isto” de novo no File Lens.|File Lens a été fermé avant que le code soit prêt. Choisissez de nouveau « Expliquer ceci » dans File Lens.|File Lens è stato chiuso prima che il codice fosse pronto. Scelga di nuovo «Spiega questo» in File Lens.|File Lens zamknięto, zanim kod był gotowy. Wybierz ponownie „Wyjaśnij to” w File Lens.|代码还原完成前 File Lens 已关闭。请在 File Lens 中再次选择“解释此文件”。|コードの準備ができる前に File Lens が閉じられました。File Lens でもう一度「これを説明」を選んでください。|File Lens закрыли до того, как код был готов. Снова выберите «Объяснить это» в File Lens.
+There are no other files to show.|Es gibt keine weiteren Dateien.|No hay más archivos que mostrar.|Não há outros arquivos para mostrar.|Il n’y a pas d’autres fichiers à afficher.|Non ci sono altri file da mostrare.|Nie ma innych plików do pokazania.|没有其他可显示的文件。|ほかに表示できるファイルはありません。|Других файлов нет.
+These answers need a newer PlainSight.|Diese Antworten brauchen ein neueres PlainSight.|Estas respuestas necesitan un PlainSight más reciente.|Estas respostas precisam de um PlainSight mais novo.|Ces réponses nécessitent un PlainSight plus récent.|Queste risposte richiedono un PlainSight più recente.|Te odpowiedzi wymagają nowszej wersji PlainSight.|这些回答需要更新版本的 PlainSight。|この回答には新しい PlainSight が必要です。|Для этих ответов нужна более новая версия PlainSight.
+The answers from File Lens are incomplete.|Die Antworten von File Lens sind unvollständig.|Las respuestas de File Lens están incompletas.|As respostas do File Lens estão incompletas.|Les réponses de File Lens sont incomplètes.|Le risposte di File Lens sono incomplete.|Odpowiedzi z File Lens są niepełne.|来自 File Lens 的回答不完整。|File Lens の回答が不完全です。|Ответы из File Lens неполные.
 Open file|Datei öffnen|Abrir archivo|Abrir arquivo|Ouvrir un fichier|Apri file|Otwórz plik|打开文件|ファイルを開く|Открыть файл
 Open folder|Ordner öffnen|Abrir carpeta|Abrir pasta|Ouvrir un dossier|Apri cartella|Otwórz folder|打开文件夹|フォルダーを開く|Открыть папку
 Find files or functions|Dateien oder Funktionen suchen|Buscar archivos o funciones|Buscar arquivos ou funções|Rechercher fichiers ou fonctions|Cerca file o funzioni|Szukaj plików lub funkcji|查找文件或函数|ファイルや関数を検索|Найти файлы или функции
@@ -40,6 +71,7 @@ Report|Bericht|Informe|Relatório|Rapport|Rapporto|Raport|报告|レポート|О
 Reload|Neu laden|Recargar|Recarregar|Recharger|Ricarica|Wczytaj ponownie|重新加载|再読み込み|Перезагрузить
 Reading…|Wird gelesen…|Leyendo…|Lendo…|Lecture…|Lettura…|Czytanie…|正在读取…|読み取り中…|Чтение…
 Local analysis|Lokale Analyse|Análisis local|Análise local|Analyse locale|Analisi locale|Analiza lokalna|本地分析|ローカル解析|Локальный анализ
+Recovered {0}|Wiederhergestellt: {0}|Recuperado: {0}|Recuperado: {0}|Récupéré : {0}|Recuperato: {0}|Odzyskane: {0}|还原的 {0}|復元した {0}|Восстановлено: {0}
 Original {0}|Original: {0}|Original: {0}|Original: {0}|Original : {0}|Originale: {0}|Oryginał: {0}|原始 {0}|元の {0}|Оригинал: {0}
 HAR, answers decoded|HAR, Antworten dekodiert|HAR, respuestas descodificadas|HAR, respostas decodificadas|HAR, réponses décodées|HAR, risposte decodificate|HAR, odpowiedzi zdekodowane|HAR，应答已解码|HAR、応答はデコード済み|HAR, ответы декодированы
 Read only|Schreibgeschützt|Solo lectura|Somente leitura|Lecture seule|Sola lettura|Tylko do odczytu|只读|読み取り専用|Только чтение
