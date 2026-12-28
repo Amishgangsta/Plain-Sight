@@ -19,6 +19,7 @@ from pathlib import Path
 import re
 import shutil
 import subprocess
+import tarfile
 import tempfile
 import zlib
 
@@ -37,6 +38,10 @@ ENTRY = {"Homepage": HOME, "Name": "PlainSight", "Version": VERSION,
 # electron-builder replaces its default list when custom dependencies are supplied.
 DEPENDS = ("libgtk-3-0", "libnotify4", "libnss3", "libxss1", "libxtst6", "xdg-utils",
            "libatspi2.0-0", "libuuid1", "libsecret-1-0", "libasound2t64 | libasound2 (>= 1.0.17)", "libgbm1")
+# Where a desktop names no program for folders, the first entry listed for them opens every folder. One entry
+# that lists folders becomes that program when it is the only one, whatever its preference. No PlainSight package
+# lists folders. A person picks PlainSight from the full list of programs.
+FOLDERS = "inode/directory"
 
 
 def digest(path, algorithm="sha256"):
@@ -82,6 +87,51 @@ def verify_desktop(image, entry):
         prefix = f"X-AppImage-{key}="
         if [line for line in desktop.splitlines() if line.startswith(prefix)] != [prefix + value]:
             raise ValueError(f"Missing or incorrect AppImage metadata: {key}")
+    verify_launcher(desktop, "AppRun")
+
+
+def verify_launcher(desktop, program):
+    """The entry must pass one chosen folder on, and must not list folders."""
+    main = desktop.partition("[Desktop Entry]")[2].partition("\n[")[0]
+    fields = {}
+    for line in main.splitlines():
+        key, separator, value = line.partition("=")
+        if separator and not line.startswith("#"):
+            fields.setdefault(key.strip(), []).append(value.strip())
+    types = [kind for line in fields.get("MimeType", []) for kind in line.split(";")]
+    if FOLDERS in types:
+        raise ValueError("The menu entry lists folders, so PlainSight could take them over from the file manager")
+    if fields.get("NoDisplay") == ["true"]:
+        raise ValueError("The menu entry must stay in the menu")
+    commands = fields.get("Exec", [])
+    words = commands[0].split() if len(commands) == 1 else []
+    codes = [word for word in words if word in ("%f", "%F", "%u", "%U")]
+    # The app reads the first item that is not an option, so the field comes once, at the end.
+    if (not words or words[0].strip('"') != program or len(codes) != 1 or words[-1] != codes[0]
+            or words[1:-1] not in ([], ["--no-sandbox"])):
+        raise ValueError(f"The menu entry does not pass one folder to PlainSight: {commands}")
+
+
+def deb_desktops(deb):
+    """The entries inside the Debian package by name, read without unpacking it to disk."""
+    found = {}
+    with subprocess.Popen(["dpkg-deb", "--fsys-tarfile", deb], stdout=subprocess.PIPE) as archive:
+        with tarfile.open(fileobj=archive.stdout, mode="r|") as files:
+            for item in files:
+                if item.isfile() and re.fullmatch(r"(\./)?usr/share/applications/[^/]+\.desktop", item.name):
+                    found[Path(item.name).name] = files.extractfile(item).read().decode()
+        archive.stdout.read()
+    if archive.returncode or set(found) != {"plainsight.desktop"}:
+        raise ValueError(f"Unexpected entries in the Debian package: {sorted(found)}")
+    return found
+
+
+def builder_command(folder):
+    return [HERE / "node_modules/.bin/electron-builder", "--linux", "--x64",
+            "--publish", "never", f"-c.directories.output={folder}",
+            "-c.appImage.desktop.entry.StartupWMClass=plainsight",
+            *(f"-c.appImage.desktop.entry.X-AppImage-{k}={v}" for k, v in ENTRY.items()),
+            *(f"-c.deb.depends={item}" for item in DEPENDS)]
 
 
 def build():
@@ -92,12 +142,7 @@ def build():
     RELEASE.mkdir(exist_ok=True)
     with tempfile.TemporaryDirectory(dir=RELEASE) as temp:
         folder = Path(temp)
-        subprocess.run([HERE / "node_modules/.bin/electron-builder", "--linux", "--x64",
-                        "--publish", "never", f"-c.directories.output={folder}",
-                        "-c.appImage.desktop.entry.StartupWMClass=plainsight",
-                        *(f"-c.appImage.desktop.entry.X-AppImage-{k}={v}" for k,v in ENTRY.items()),
-                        *(f"-c.deb.depends={item}" for item in DEPENDS)],
-                       cwd=HERE, check=True)
+        subprocess.run(builder_command(folder), cwd=HERE, check=True)
         image = folder / IMAGE
         embed(image)
         subprocess.run(["zsyncmake", "-u", f"{BASE}/{IMAGE}", "-o", IMAGE + ".zsync", IMAGE],
@@ -140,6 +185,8 @@ def manifest(folder):
     if not set(DEPENDS).issubset(item.strip() for item in deps.split(",")):
         raise ValueError("Missing Debian dependencies")
     subprocess.run(["dpkg-deb", "--contents", deb], stdout=subprocess.DEVNULL, check=True)
+    entries = deb_desktops(deb)
+    verify_launcher(entries["plainsight.desktop"], "/opt/PlainSight/plainsight")
     return "".join(f"{digest(folder / name)}  {name}\n" for name in sorted(FILES))
 
 

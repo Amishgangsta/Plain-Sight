@@ -83,19 +83,18 @@ git clone https://github.com/Amishgangsta/Plain-Sight.git
 cd Plain-Sight
 ```
 
-You need Python 3.11 or newer with `python3-venv`, `g++`, Chrome or Chromium, and Zenity for the file dialogs. Reading JavaScript also needs Node.js. No account is needed.
+You need Python 3.11 or newer with `python3-venv`, `g++`, Chrome or Chromium, and Zenity for the file dialogs. Reading JavaScript also needs Node.js 16 or newer. No account is needed.
 
 ```sh
 ./install.sh
 ```
 
-This sets up PlainSight's own Python environment, adds a menu entry and pins PlainSight to the taskbar (Cinnamon, or GNOME's dash). Run it again after `git pull`.
+This sets up PlainSight's own Python environment, adds a menu entry and pins PlainSight to the taskbar (Cinnamon, or GNOME's dash, if their settings allow it). Run it again after `git pull`.
 
 To run it without a menu entry:
 
 ```sh
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
+./install.sh --no-menu
 ./plainsight
 ```
 
@@ -108,6 +107,12 @@ Without a path, PlainSight opens a small recording example. Give it a file or a 
 
 If your browser is somewhere unusual, put its path in `CHROME_BIN`.
 
+### Open a folder from the file manager
+
+Starting with 1.5.0, a Linux file manager can hand a folder to PlainSight. Right-click the folder and pick **PlainSight** from the full list of programs, called **Other Application** in some file managers. The folder opens as a project if it holds at least one file PlainSight can read.
+
+The Debian package, the AppImage, and `./install.sh` do not list folders. Installing PlainSight does not take folders over from your file manager. An AppImage needs a menu entry first, which an AppImage manager can add.
+
 ## The window
 
 - **Open file** and **Open folder** choose what to read.
@@ -116,6 +121,7 @@ If your browser is somewhere unusual, put its path in `CHROME_BIN`.
 - **Index project** reads the whole folder, so that links between files can be followed.
 - **Recording example** opens the built-in example again.
 - **Languages** changes the language of the window, of the reports and of the AI answers.
+- **Updates** turns the daily check for a new version on or off, and **Check now** asks once. It is in the desktop app only.
 - **Reload** reads the file again after you have changed it.
 
 The bar at the bottom shows the number of lines and functions, and the file's SHA-256 fingerprint.
@@ -1150,10 +1156,11 @@ The answer is marked as an interpretation to check against the code. Use and cos
 ## Privacy and safety
 
 - PlainSight runs on your computer. Reading, explaining, asking locally and reporting send nothing anywhere.
+- The desktop app asks GitHub for the newest version about once a day. No files, names or results are sent, though GitHub sees your internet address. You can turn this off under **Updates** in the sidebar.
 - The code you open is never run, built or installed.
 - Your files are never written. **Edit preview** only offers a copy to download.
 - The window talks only to PlainSight's own local server, which accepts requests only with a secret made new at each start.
-- Only **Asking Claude or Codex** sends anything, and only after you press **Send**.
+- Only **Asking Claude or Codex** sends any of your code, and only after you press **Send**.
 
 ## Limits
 
@@ -1181,7 +1188,7 @@ The results are in `desktop/release`. `prepare.py` downloads fixed versions of e
 
 `node check.mjs PROGRAM`, run in `desktop`, opens a built app and goes through every language and every view.
 
-### Preparing a release with external update support
+### Preparing a release
 
 The Linux build requires binutils, dpkg, squashfs-tools, zsync (including
 `zsyncmake`) and FUSE 2 support to run the AppImage. Run the build from
@@ -1205,11 +1212,28 @@ To verify packages built separately, put the three trusted Linux artifacts
 in `release` and run `python3 linux_release.py stage`. Verification runs the
 AppImage, so only use files from a trusted build.
 
-The release tag is `v` followed by the package version. Upload the AppImage,
-its matching `.AppImage.zsync` file, the DEB and `SHA256SUMS.txt` together
-before marking the release as latest. External update tools check GitHub.
-PlainSight itself makes no update requests. AppImages without an embedded
-update address need one manual download. Bandwidth savings vary by release.
+Then make the small updates. Put the public packages an update should start from in
+`cache/bases/<version>`, together with their `SHA256SUMS.txt`, and build the Windows
+installer first.
+
+```sh
+python3 -m unittest test_updates
+node --test test_updates.cjs
+python3 make_updates.py linux
+python3 make_updates.py windows
+python3 make_updates.py sign
+python3 make_updates.py verify
+```
+
+`sign` writes `update.json`, the list PlainSight reads when it looks for a new version. The
+signing key is not in this repository. PlainSight accepts only a list signed with the key
+that belongs to `updateKey` in `package.json`, so a fork needs its own key and address.
+
+The release tag is `v` followed by the package version. Linux, Windows and Mac are always
+released together. Upload the packages, the `.AppImage.zsync` file, both updates, `update.json`
+and `SHA256SUMS.txt` before marking the release as latest: from that moment PlainSight
+1.5.0 or newer finds the update the next time it checks. AppImages without an embedded update address need one
+manual download. The size of an update varies by release.
 
 ## File Lens
 

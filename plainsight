@@ -11,5 +11,11 @@
 # modification, redistribution, and commercial application, subject to
 # preservation of the original copyright and license notices.
 # ============================================================
-DIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+# Started with sh, it goes on with bash, which it is written for.
+[ -n "${BASH_VERSION:-}" ] || exec bash "$0" "$@"
+# The shell drops a line break at the end of an answer, so the address is taken with a mark behind it.
+DIR="$(readlink -f "$0" && echo .)"
+DIR="${DIR%$'\n'.}"
+DIR="${DIR%/*}"
+[[ $DIR != *$'\n'* ]] || { echo "PlainSight cannot run from a folder with a line break in its name." >&2; exit 1; }
 exec "$DIR/.venv/bin/python" "$DIR/app.py" "$@"

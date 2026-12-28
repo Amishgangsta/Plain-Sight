@@ -14,7 +14,7 @@
 Type=Application
 Name=PlainSight
 Comment=Read code in everyday language beside the original
-Exec=@DIR@/plainsight
+Exec="@DIR@/plainsight" %f
 Icon=@DIR@/plainsight.svg
 Terminal=false
 Categories=Development;

@@ -16,10 +16,10 @@ import puppeteer from 'puppeteer-core'
 import { spawn, spawnSync } from 'node:child_process'
 import { once } from 'node:events'
 import assert from 'node:assert/strict'
-import { closeSync, cpSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
+import { closeSync, cpSync, mkdirSync, mkdtempSync, openSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
-import { fileURLToPath } from 'node:url'
+import { fileURLToPath, pathToFileURL } from 'node:url'
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..')
 const [program, ...before] = process.argv.slice(2)
@@ -30,6 +30,9 @@ const env = { ...process.env, XDG_CONFIG_HOME: forProgram(join(work, 'settings')
   // Electron cannot draw a window under Wine: everything but the drawing is checked there.
   ...(process.env.CHECK_WINE ? { PLAINSIGHT_HIDDEN: '1' } : {}) }
 cpSync(join(root, 'fixtures'), join(work, 'Mixed Case Samples'), { recursive: true })
+// These checks ask GitHub for nothing: the daily look for a new version is off, as a person can choose.
+mkdirSync(join(work, 'settings', 'plainsight'), { recursive: true })
+writeFileSync(join(work, 'settings', 'plainsight', 'updates.json'), JSON.stringify({ auto: false }))
 const sample = (f) => join(work, 'Mixed Case Samples', f)
 
 // The program's messages go to a file, as File Lens does it: under Wine the program did not end while its output was a pipe.
@@ -70,7 +73,9 @@ async function endings() {
   const entries = Array.from({ length: 80 }, (_, i) => ({ request: { method: 'GET', url: `https://a.example/${i}` },
     response: { status: 200, content: { mimeType: 'text/plain', text: `${i} word `.repeat(120000) } } }))
   writeFileSync(big, JSON.stringify({ log: { entries } }))
-  const find = (name) => spawnSync('ps', ['-axww', '-o', 'pid=,args='], { encoding: 'utf8' }).stdout.split('\n')
+  // Without a language set, Linux's ps prints "?" for the other alphabets in the folder name, and nothing would be found.
+  const letters = process.platform === 'linux' ? { ...process.env, LC_ALL: 'C.UTF-8' } : process.env
+  const find = (name) => spawnSync('ps', ['-axww', '-o', 'pid=,args='], { encoding: 'utf8', env: letters }).stdout.split('\n')
     .filter((l) => l.includes(name) && l.includes(big) && l.includes('python')).map((l) => parseInt(l, 10))
   const until = async (what, test, ms) => {
     for (const end = Date.now() + ms; Date.now() < end; await new Promise((r) => setTimeout(r, 40))) { const v = await test(); if (v) return v }
@@ -105,6 +110,9 @@ const click = (page, name) => page.$$eval('#functions button', (all, n) => all.f
 
 try {
   await open('', async (page, text, origin) => {
+    await page.waitForFunction(() => !document.querySelector('#updates').hidden)
+    assert.deepEqual(await page.evaluate(() => [document.querySelector('#update').hidden, document.querySelector('#updates input').checked, Object.keys(window.updates).join(), typeof window.require]),
+      [true, false, 'listen,ask', 'undefined'], 'no notice, the check for updates off, and nothing more within reach of the page')
     assert.equal(await text('#notice').catch(() => ''), '', 'the example should have no parser errors')
     await page.click('#functions button')
     await page.waitForFunction(() => document.querySelector('article').textContent.includes('replacing any existing contents'))
@@ -145,6 +153,13 @@ try {
     await page.waitForSelector('.report')
     assert.match(await text('.report h2'), /^project/)
     pass('folder: project index, flowchart across files, report')
+  })
+  // Open With in a Linux file manager passes the folder as a file:// address.
+  if (process.platform === 'linux' && !process.env.CHECK_WINE) await open(pathToFileURL(sample('project')).href, async (page, text) => {
+    await page.click('[data-mode=report]')
+    await page.waitForSelector('.report')
+    assert.match(await text('.report h2'), /^project/)
+    pass('folder from Open With: a file:// address with spaces and other alphabets')
   })
   writeFileSync(sample('crlf.cpp'), readFileSync(join(root, 'demo/recording.cpp'), 'utf8').replaceAll('\n', '\r\n'))
   for (const [file, expected] of [['everyday.js', /./], ['settings.json', /setting/i], ['recording.har', /./], ['crlf.cpp', /./]]) {

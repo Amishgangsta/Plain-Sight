@@ -12,13 +12,16 @@
 // ============================================================
 // The PlainSight desktop app: a window around the local reader (app.py), with everything it needs inside.
 // It starts the reader with the bundled Python, shows the reader's page and lends it the system's file dialog.
-// The window gets no access to Node.js or to anything outside the reader's own address.
+// The window gets no access to Node.js or to anything outside the reader's own address, except the notice about
+// new versions (updates.cjs), which only passes a few words.
 const { app, BrowserWindow, Menu, dialog, session } = require('electron')
 const { spawn, spawnSync } = require('node:child_process')
 const { randomBytes } = require('node:crypto')
 const { mkdtempSync, rmSync } = require('node:fs')
 const { tmpdir } = require('node:os')
 const { join, resolve } = require('node:path')
+const { fileURLToPath } = require('node:url')
+const updates = require('./updates.cjs')
 
 const windows = process.platform === 'win32', mac = process.platform === 'darwin'
 const reader = app.isPackaged ? join(process.resourcesPath, 'reader') : join(__dirname, 'stage', `${windows ? 'win' : mac ? 'mac' : 'linux'}-${process.arch}`, 'reader')
@@ -48,7 +51,7 @@ app.setName('PlainSight')
 
 // Only this app's window gets the reader's key: it shows this, which no other program can see.
 const secret = randomBytes(32).toString('hex')
-let backend, window, origin, opened = '', failed = false, quitting = false, closing = false
+let backend, window, origin, opened = '', first = '', failed = false, quitting = false, closing = false
 const problems = []
 
 function fail(message) {
@@ -59,6 +62,14 @@ function fail(message) {
   if (!process.env.PLAINSIGHT_QUIET) dialog.showErrorBox('PlainSight', message)
   process.exitCode = 1
   app.exit(1)
+}
+
+/** Linux file managers hand over a file:// address (%U in the menu entry). Only this computer's own files are opened. */
+function local(item) {
+  if (!item || !/^[a-z][a-z\d+.-]+:\/\//i.test(item)) return item
+  const url = new URL(item)
+  if (url.protocol !== 'file:' || url.host) throw Error(`PlainSight opens only files and folders on this computer, not ${item}`)
+  return fileURLToPath(url)
 }
 
 function start(path) {
@@ -102,7 +113,7 @@ function show() {
     width: 1440, height: 920, title: 'PlainSight', backgroundColor: '#faf9f6',
     show: !process.env.PLAINSIGHT_HIDDEN, // set by desktop/check.mjs where no window can be drawn
     ...(mac ? {} : { icon: join(__dirname, 'build', 'icon.png') }),
-    webPreferences: { session: view, sandbox: true, contextIsolation: true, nodeIntegration: false, webviewTag: false },
+    webPreferences: { session: view, preload: join(__dirname, 'preload.cjs'), sandbox: true, contextIsolation: true, nodeIntegration: false, webviewTag: false },
   })
   window.webContents.setWindowOpenHandler(() => ({ action: 'deny' }))
   window.webContents.on('will-navigate', (e, url) => { if (url !== origin + '/') e.preventDefault() })
@@ -142,5 +153,10 @@ process.on('exit', () => { try { rmSync(profile, { recursive: true, force: true 
 app.whenReady().then(() => {
   // The Mac needs a menu for Copy, Paste and Quit to work; elsewhere the window has none, as before.
   Menu.setApplicationMenu(mac ? Menu.buildFromTemplate([{ role: 'appMenu' }, { role: 'editMenu' }, { role: 'windowMenu' }]) : null)
-  start(opened || given.find((a) => !a.startsWith('-')))
+  updates.start({ python, origin: () => origin, opened: () => first && resolve(first), leave: () => {
+    // The new PlainSight waits for this one: closing that hangs is ended.
+    setTimeout(() => app.exit(0), 10000)
+    app.quit()
+  } })
+  try { start(first = opened || local(given.find((a) => !a.startsWith('-'))) || '') } catch (e) { fail(e.message) }
 })

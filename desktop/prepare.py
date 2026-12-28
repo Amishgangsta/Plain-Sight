@@ -228,7 +228,11 @@ def prepare(name):
         reader = folder / "reader"
         reader.mkdir()
         for item in READER:
-            (shutil.copytree if (root / item).is_dir() else shutil.copy2)(root / item, reader / item)
+            if (root / item).is_dir():
+                # Python's own leftovers name folders of the computer that made them.
+                shutil.copytree(root / item, reader / item, ignore=shutil.ignore_patterns("__pycache__"))
+            else:
+                shutil.copy2(root / item, reader / item)
 
         source = zig()
         headers_dir = reader / "headers"
@@ -249,6 +253,10 @@ def prepare(name):
         shutil.copy2(root / "vendor/acorn/LICENSE", licences / "acorn.txt")
         shutil.copy2(root / "vendor/grammars/LICENSES.txt", licences / "parsers.txt")
         shutil.copy2(here / "THIRD-PARTY.md", licences / "THIRD-PARTY.md")
+
+        for p in folder.rglob("*"):
+            if p.is_file() and str(root).encode() in p.read_bytes():
+                sys.exit(f"{p.relative_to(folder)} names a folder of this computer")
 
     replace_tree(stage, build)
     print("ready:", stage)

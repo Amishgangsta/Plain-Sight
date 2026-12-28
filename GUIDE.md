@@ -12,7 +12,7 @@ modification, redistribution, and commercial application, subject to
 preservation of the original copyright and license notices.
 ============================================================
 -->
-# PlainSight 1.4 quick guide
+# PlainSight 1.5 quick guide
 
 PlainSight reads code and tells you, step by step in everyday language, what it does. The original
 code stays beside the explanation, and every sentence links back to the line it came from.
@@ -29,8 +29,12 @@ other languages it shows the programmer's own comment where there is one.
 
 ## Open it
 
-- Click the **PlainSight** icon (taskbar on Linux, Start menu on Windows, Applications on a Mac). It opens a small recording example to show how it works.
+- Click the **PlainSight** icon (menu on Linux, Start menu on Windows, Applications on a Mac). It opens a small recording example to show how it works.
 - Choose **Open file** or **Open folder** to read your own code. Nothing is changed or run.
+- On Linux, you can also open a folder from the file manager. Right-click the folder and pick **PlainSight** from the full list of programs.
+  The folder opens as a project if it holds at least one file PlainSight can read. The Debian package, the AppImage, and `./install.sh`
+  do not list folders, so installing PlainSight does not become the program that opens them. An AppImage needs a menu entry first,
+  which an AppImage manager can add.
 - A **HAR file** (a browser network recording, such as File Lens's `network.har`) opens with one section per
   request. Scrambled (base64) answers are decoded, so you can read them. Type any text in the filter box, such as part
   of a web address, to find the entries whose answers contain it.
@@ -81,10 +85,17 @@ the code.
 
 ## Update or reinstall
 
-Starting with the 1.4.0 Linux AppImage, compatible external update tools can
-check GitHub for new releases and reuse unchanged parts of your download.
-If your older AppImage has no update information, download the new AppImage
-manually once. PlainSight itself does not check for updates.
+When PlainSight opens, it asks GitHub about once a day whether there is a newer version. If there is, a bar
+appears at the top. On Linux and Windows, choose **Update now**: PlainSight downloads only what changed, closes,
+and opens again as the new version. Windows may ask for permission, and the Debian package asks for your
+computer's password. On a Mac, the bar leads you to the full version and shows how to replace the old one.
+Your files and settings stay as they are.
 
-You can still install the newer desktop package manually. If you run PlainSight from its folder on Linux, run `./install.sh` in the PlainSight folder after `git pull`. It sets up its tools, adds the menu entry and pins
-the taskbar icon.
+**What the check sends:** a request for the newest version number. GitHub sees your internet address, as with
+any website. No files, names or results are sent. To turn it off, open **Updates** at the bottom left and clear
+the check mark. **Check now** in the same place asks once.
+
+Versions before 1.5.0 can't show the notice. Update them once by hand, as the README describes.
+
+You can also install the newer full version over the old one. If you run PlainSight from its folder on Linux, run `./install.sh` in the PlainSight folder after `git pull`. It sets up its tools and adds the menu entry. On Cinnamon and GNOME it also pins
+the taskbar icon, if the settings allow it.

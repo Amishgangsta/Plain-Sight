@@ -104,6 +104,7 @@ class Project:
         self.stamps = {}
         self.snapshot_lock = threading.Lock()
         self.root = p if p.is_dir() else p.parent
+        self.folder = p.is_dir()
         found = answers.read(p) if p.is_file() else None
         self.answers = p.name if found else None
         if found:
@@ -217,7 +218,7 @@ class Project:
         return dict(record[0], answered=bool(self.answers), **self.about(i))
 
     def about(self, i):
-        return dict(version=self.version, files=self.files, index=i, cut=self.cut, root=self.root.as_posix())
+        return dict(version=self.version, files=self.files, index=i, cut=self.cut, root=self.root.as_posix(), folder=self.folder)
 
     def changed(self, i):
         if i not in self.stamps:
@@ -470,6 +471,7 @@ class Handler(BaseHTTPRequestHandler):
                         version=project.version,
                         files=project.files,
                         root=project.root.as_posix(),
+                        folder=project.folder,
                         index=i,
                     )
             finally:

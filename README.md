@@ -456,7 +456,7 @@ Together, they provide a workflow spanning discovery, investigation, comprehensi
 
 Both applications can operate independently.
 
-In PlainSight 1.4, open a File Lens `.answers.json` file to read the answers and inspect
+On Linux, Windows and Mac, open a File Lens `.answers.json` file in PlainSight to read the answers and inspect
 their supporting evidence. See the [quick guide](GUIDE.md#opening-file-lens-answers).
 
 | | Supported today |
@@ -512,27 +512,52 @@ PlainSight performs its core analysis locally without executing inspected softwa
 
 External AI requests require explicit confirmation and display the selected information before transmission.
 
+PlainSight asks GitHub about once a day whether there is a newer version. No files, names or results are sent, though GitHub sees your internet address, as any website does. You can turn this off under **Updates**.
+
 Static analysis describes supported source behavior and possible execution paths rather than guaranteeing actual runtime behavior.
+
+---
+
+## New in 1.5.0
+
+- **PlainSight tells you about new versions.** On Linux and Windows, **Update now** downloads only what changed, and PlainSight opens again on the same file. On a Mac, the notice leads you to the full version.
+- **Small updates for older versions.** On Linux and Windows, one small file brings an older version to 1.5.0.
+- **The same features on every system.** File Lens answers now open on Windows and Mac too.
+- **Open a folder from a Linux file manager.** Right-click the folder and pick PlainSight from the full list of programs.
+- **Less left behind on Windows.** The installer no longer keeps a hidden copy of itself, and removes the old one.
 
 ---
 
 ## Download and Install
 
-See [GitHub Releases](https://github.com/Amishgangsta/Plain-Sight/releases) for the current installers, including Python and all parsers.
-Linux 1.4.0 includes File Lens Answers and AppImage update support. The Windows and Mac downloads remain at 1.3.0.
+PlainSight 1.5.0 has the same features on Linux, Windows and Mac. The full version includes Python and all parsers. If you already have PlainSight, take the small update instead: it changes only what is different and keeps your files and settings.
 
-| System | Download |
-|---|---|
-| Linux x86-64 | [AppImage](https://github.com/Amishgangsta/Plain-Sight/releases/download/v1.4.0/PlainSight-1.4.0-x86_64.AppImage) or [Debian / Ubuntu](https://github.com/Amishgangsta/Plain-Sight/releases/download/v1.4.0/PlainSight-1.4.0-amd64.deb) |
-| Windows x64 | [Setup EXE](https://github.com/Amishgangsta/Plain-Sight/releases/download/v1.3.0/PlainSight-Setup-1.3.0.exe) |
-| macOS | [Apple silicon ZIP](https://github.com/Amishgangsta/Plain-Sight/releases/download/v1.3.0/PlainSight-1.3.0-mac-arm64.zip) or [Intel ZIP](https://github.com/Amishgangsta/Plain-Sight/releases/download/v1.3.0/PlainSight-1.3.0-mac-x64.zip) |
+| System | Full version | Update for a PlainSight you already have |
+|---|---|---|
+| Linux x86-64 | [AppImage](https://github.com/Amishgangsta/Plain-Sight/releases/download/v1.5.0/PlainSight-1.5.0-x86_64.AppImage) or [Debian / Ubuntu](https://github.com/Amishgangsta/Plain-Sight/releases/download/v1.5.0/PlainSight-1.5.0-amd64.deb) | [Linux update](https://github.com/Amishgangsta/Plain-Sight/releases/download/v1.5.0/PlainSight-1.5.0-Update-Linux.run), from 1.3.0 or 1.4.0 |
+| Windows x64 | [Setup EXE](https://github.com/Amishgangsta/Plain-Sight/releases/download/v1.5.0/PlainSight-Setup-1.5.0.exe) | [Windows update](https://github.com/Amishgangsta/Plain-Sight/releases/download/v1.5.0/PlainSight-1.5.0-Update-Windows.exe), from 1.3.0 |
+| macOS | [Apple silicon ZIP](https://github.com/Amishgangsta/Plain-Sight/releases/download/v1.5.0/PlainSight-1.5.0-mac-arm64.zip) or [Intel ZIP](https://github.com/Amishgangsta/Plain-Sight/releases/download/v1.5.0/PlainSight-1.5.0-mac-x64.zip) | Use the full version, as described below |
 
-Choose [Linux 1.4.0 checksums](https://github.com/Amishgangsta/Plain-Sight/releases/download/v1.4.0/SHA256SUMS.txt) or [Windows and Mac 1.3.0 checksums](https://github.com/Amishgangsta/Plain-Sight/releases/download/v1.3.0/SHA256SUMS.txt) alongside your package. On Linux, run `sha256sum --ignore-missing -c SHA256SUMS.txt` and confirm your filename shows OK before continuing.
+The [checksums](https://github.com/Amishgangsta/Plain-Sight/releases/download/v1.5.0/SHA256SUMS.txt) cover every file. On Linux, run `sha256sum --ignore-missing -c SHA256SUMS.txt` and confirm your filename shows OK before continuing.
 
-- AppImage — run `chmod +x PlainSight-1.4.0-x86_64.AppImage`, then `./PlainSight-1.4.0-x86_64.AppImage`.
-- Debian or Ubuntu — run `sudo apt install ./PlainSight-1.4.0-amd64.deb`.
+### Install the full version
+
+- AppImage — run `chmod +x PlainSight-1.5.0-x86_64.AppImage`, then `./PlainSight-1.5.0-x86_64.AppImage`. FUSE 2 support is required.
+- Debian or Ubuntu — run `sudo apt install ./PlainSight-1.5.0-amd64.deb`.
 - Windows — run the Setup EXE. The app is not signed, so Windows shows a warning. Choose **More info**, then **Run anyway**.
 - Mac — unpack the ZIP and move PlainSight to Applications. The app is not signed, so macOS stops it the first time. Open **System Settings → Privacy & Security** and choose **Open Anyway**. If macOS says the app is damaged, run `xattr -dr com.apple.quarantine /Applications/PlainSight.app` in Terminal.
+
+### Update the PlainSight you have
+
+**From 1.5.0 on, PlainSight tells you when there is a new version.** On Linux and Windows, choose **Update now** in the bar at the top: PlainSight downloads the small update, closes, and opens again as the new version. On a Mac, the bar leads you to the full version.
+
+Versions 1.3.0 and 1.4.0 can't show that notice, so they need one update by hand. Close PlainSight first.
+
+- Windows — run the Windows update. If Windows shows a warning, choose **More info**, then **Run anyway**.
+- Linux — right-click the Linux update, open **Properties** and allow it to run as a program. Then open it. Or run `sh PlainSight-1.5.0-Update-Linux.run`. It finds the Debian package and AppImages in the usual folders, and asks before it changes anything.
+- Mac — quit PlainSight, unpack the new ZIP, drag PlainSight into **Applications** and choose **Replace**. Your files and settings are kept outside the program, so they stay as they are.
+
+The update first checks the parts of your copy it builds on. If they are not what it expects, it changes nothing and points you to the full version.
 
 ---
 
@@ -544,28 +569,26 @@ Choose [Linux 1.4.0 checksums](https://github.com/Amishgangsta/Plain-Sight/relea
 | Windows | Installer |
 | macOS | Apple Silicon and Intel builds |
 
-The 1.4.0 release build includes AppImage update information and a companion
-`.zsync` file. Compatible external tools can reuse existing data when downloading
-an update. PlainSight makes no update requests. See the [release instructions](docs/MANUAL.md#preparing-a-release-with-external-update-support)
-for Linux packaging and verification. Users of 1.3.0 need to download 1.4.0 manually once.
+On Linux and Windows, PlainSight updates itself with small downloads. The AppImage also carries update
+information and a companion `.zsync` file for external update tools. See the [release instructions](docs/MANUAL.md#preparing-a-release)
+for how the packages and updates are made.
 
 ---
 
 ## Open Source
 
-**PlainSight is open source under the [MIT License](LICENSE).** This repository contains the complete source code of PlainSight 1.4.0, including the application, the readers for all 35 file types, the ten languages, the desktop build system and the tests. The installers are made from it.
+**PlainSight is open source under the [MIT License](LICENSE).** This repository contains the complete source code of PlainSight 1.5.0, including the application, the readers for all 35 file types, the ten languages, the desktop build system and the tests. The installers are made from it.
 
 You may read it, use it, change it, share it and sell it, as long as you keep the copyright and license notices.
 
 ### Run from Source
 
-These steps are for Linux. You need Python 3.11 or newer with `python3-venv`, `g++`, Chrome or Chromium, and Zenity. Reading JavaScript also needs Node.js.
+These steps are for Linux. You need Python 3.11 or newer with `python3-venv`, `g++`, Chrome or Chromium, and Zenity. Reading JavaScript also needs Node.js 16 or newer.
 
 ```sh
 git clone https://github.com/Amishgangsta/Plain-Sight.git
 cd Plain-Sight
-python3 -m venv .venv
-.venv/bin/pip install -r requirements.txt
+./install.sh --no-menu
 ./plainsight
 ```
 

@@ -776,6 +776,7 @@ function assistantPanel(a){
 function applyLanguage(){
  document.documentElement.lang=prefs.ui
  for(const e of document.querySelectorAll('[data-text]'))e.textContent=tx(e.dataset.text)
+ showUpdate()
  $('#find').placeholder=tx('Find files or functions')
  $('#find').setAttribute('aria-label',tx('Filter files and functions'))
  $('#version').title=tx('PlainSight version')
@@ -819,12 +820,55 @@ async function setLanguage(kind,value){
  }catch(e){state(()=>tx('Language choice applied for this session only. {0}',errorText(e.message)))}
 }
 for(const choice of document.querySelectorAll('#languages select'))choice.onchange=()=>setLanguage(choice.dataset.choice,choice.value)
+// New versions. Only the desktop app brings window.updates; this page never contacts anything itself.
+let news={state:'none'},steps=false
+function showUpdate(){
+ const bar=$('#update'),ask=window.updates?.ask,{state:at,version,now}=news
+ $('#updates').hidden=!ask
+ if(!ask)return
+ $('#updates input').checked=news.auto!==false
+ $('#updates button').disabled=['checking','downloading','installing'].includes(at)
+ bar.textContent='';bar.hidden=at==='none'
+ if(bar.hidden)return
+ const said={checking:()=>tx('Looking for a new version…'),current:()=>tx('PlainSight is up to date.')+' ('+now+')',
+  offline:()=>tx('Could not check for updates. PlainSight works as usual.'),available:()=>tx('PlainSight {0} is available. You have {1}.',version,now),
+  downloading:()=>tx('Downloading the update… {0} %',news.percent),
+  installing:()=>tx('Installing the update. PlainSight closes and opens again. Your computer may ask for permission or a password.'),
+  updated:()=>tx('PlainSight was updated to {0}.',version)}[at]
+ put(bar,'span',said()+(news.problem?' '+tx('The update was not installed.')+' '+tx(news.problem):''))
+ if(at==='available'){
+  // The page of the newest version holds the full packages and says what changed.
+  if(news.small)button(bar,tx('Update now'),()=>ask('install',version),'main')
+  button(bar,tx(news.small&&!news.problem?'What’s new':'Get the full version'),()=>ask('page'),news.small?'':'main')
+  if(news.kind==='mac')button(bar,tx('How to update'),()=>{steps=!steps;showUpdate()})
+  button(bar,tx('Later'),()=>ask('later',version))
+  if(steps&&news.kind==='mac')put(bar,'p',tx('Close PlainSight. Open the file you downloaded, drag PlainSight into Applications and choose Replace. Your files and settings stay as they are.'))
+ }else if(['current','offline','updated'].includes(at))button(bar,tx('Close'),()=>ask('close'))
+}
+// What is open now, to open it again after the update: a folder, or a file on its own or with answers from File Lens,
+// and which of its files is shown. The example inside PlainSight is not kept.
+const showing=()=>!doc?.root||!doc.files||/[\\/]resources[\\/]reader[\\/]demo$/.test(doc.root)?['','']:
+ [doc.folder?doc.root:doc.root+'/'+doc.files[0],doc.files[doc.index]??'']
+let again=''
+function showAgain(){
+ if(!again||busy||!doc?.files)return
+ const i=doc.files.indexOf(again)
+ again=''
+ if(i>=0&&i!==doc.index)openDoc('select/'+i)
+}
+if(window.updates){
+ window.updates.listen(({show,...n})=>{news=n;showUpdate();if(show){again=show;showAgain()}})
+ $('#updates input').onchange=e=>window.updates.ask('auto',e.target.checked)
+ $('#updates button').onclick=()=>window.updates.ask('check')
+}
 async function begin(){
  try{
   const saved=await request('preferences')
   if(saved.ui)Object.assign(prefs,{ui:saved.ui,report:saved.report,ai:saved.ai})
  }catch{}
  applyLanguage()
- openDoc('start')
+ window.updates?.ask('hello')
+ await openDoc('start')
+ showAgain()
 }
 begin()

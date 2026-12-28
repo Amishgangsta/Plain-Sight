@@ -44,6 +44,17 @@ class LinuxReleaseTests(unittest.TestCase):
                 with self.assertRaises(ValueError):
                     release.verify_zsync(self.folder)
 
+    def test_menu_entry_does_not_list_folders(self):
+        program = "/opt/PlainSight/plainsight"
+        menu = f"[Desktop Entry]\nName=PlainSight\nExec={program} %U\n"
+        release.verify_launcher(menu, program)
+        hidden = menu + "NoDisplay=true\nMimeType=inode/directory;\nInitialPreference=0\n"
+        for bad in (menu + "MimeType=inode/directory;\n", hidden, menu + "NoDisplay=true\n",
+                    menu.replace("%U", "%U %F"), menu.replace("%U", "/tmp/other %U")):
+            with self.subTest(bad=bad), self.assertRaises(ValueError):
+                release.verify_launcher(bad, program)
+        self.assertNotIn("deb", release.PACKAGE["build"])
+
     def test_stale_image(self):
         self.image.write_bytes(b"changed")
         with self.assertRaises(ValueError):

@@ -1,7 +1,7 @@
 {
   "name": "plainsight",
   "productName": "PlainSight",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "description": "Read what a program does in everyday language",
   "author": {
     "name": "Randy Vickers",
@@ -9,6 +9,7 @@
   },
   "homepage": "https://github.com/Amishgangsta/Plain-Sight",
   "license": "MIT",
+  "updateKey": "MCowBQYDK2VwAyEAsaHBIHqFYN2LEJZ8iPExfw2NEMCDb/XcnSVh7LYx9XY=",
   "private": true,
   "main": "main.cjs",
   "scripts": {
@@ -23,6 +24,8 @@
     "electronVersion": "42.2.0",
     "files": [
       "main.cjs",
+      "preload.cjs",
+      "updates.cjs",
       "build/icon.png"
     ],
     "directories": {
@@ -56,7 +59,9 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": false,
       "createStartMenuShortcut": true,
-      "artifactName": "PlainSight-Setup-${version}.${ext}"
+      "artifactName": "PlainSight-Setup-${version}.${ext}",
+      "differentialPackage": false,
+      "include": "update/installer.nsh"
     },
     "mac": {
       "target": [
