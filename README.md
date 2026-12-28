@@ -43,7 +43,7 @@ preservation of the original copyright and license notices.
 </p>
 
 <p align="center">
-  See the code · Explore network recordings · Choose a language · Use File Lens · Check availability
+  <a href="#new-in-150">New in 1.5.0</a> · <a href="#download-and-install">Download and install</a> · <a href="#update-the-plainsight-you-have">Upgrade</a> · <a href="#plainsight--file-lens">File Lens</a> · <a href="GUIDE.md">Quick guide</a>
 </p>
 
 <h3 align="center">Understanding software should not require speaking its language.</h3>
@@ -56,7 +56,16 @@ preservation of the original copyright and license notices.
   <sub>Every step on the left leads to its line on the right. All pictures show the running applications with sample files. Select a picture to open it at full size.</sub>
 </p>
 
-<br>
+## New in 1.5.0
+
+**Already using PlainSight 1.3.0 or 1.4.0?** [Update once by hand](#update-the-plainsight-you-have) to get future release notices inside PlainSight.
+
+- **Smaller downloads.** The Windows update is 449 KB compared with 126 MB for the full installer. The Linux update is 1.2 MB and works with both the AppImage and the Debian package. You choose when to install.
+- **File Lens answers on every platform.** Windows and macOS join Linux in opening saved answers. Select **See proof** to trace a finding back to the evidence that supports it.
+- **Open a project folder on Linux.** Right-click the folder and choose PlainSight from the full list of applications. Your default file manager stays the same. If you use an AppImage, add it to the application menu first with an AppImage manager. Thanks to [xmha97 for the suggestion](https://github.com/Amishgangsta/Plain-Sight/issues/2).
+- **Cleaner installs.** Windows Setup removes the hidden installer copy left by 1.3.0 and keeps no new copy. On Linux, `./install.sh` can repair an interrupted setup and handle folder names with unusual characters.
+
+[Download PlainSight 1.5.0](#download-and-install) · [Full release notes](https://github.com/Amishgangsta/Plain-Sight/releases/tag/v1.5.0)
 
 <table>
   <tr>
@@ -134,7 +143,7 @@ PlainSight incorporates its own local analysis engine, allowing users to investi
         <li>No mandatory AI subscription</li>
         <li>No API key required for local analysis</li>
         <li>No account required</li>
-        <li>Offline operation</li>
+        <li>Offline file analysis</li>
       </ul>
     </td>
     <td width="50%" valign="top">
@@ -438,38 +447,27 @@ PlainSight's Edit Preview provides a controlled environment for examining propos
 
 ## PlainSight + File Lens
 
-### From discovery to comprehension.
+### Follow a finding back to the evidence
 
-**File Lens reveals what is there. PlainSight reveals what it means.**
+On **Linux, Windows or macOS**, open a saved File Lens `.answers.json` file in PlainSight. The **Answers** page shows what File Lens found. Choose **See proof** under an answer to inspect its evidence. If matching recovered code or a network recording is available, you can open it from the same page.
 
-[File Lens — Open Anything](https://github.com/Amishgangsta/File-Lens-Open-Anything) and PlainSight are complementary applications designed to bridge software investigation and human understanding.
+### Open PlainSight directly from File Lens on Linux
 
-| File Lens | PlainSight |
+[File Lens 0.3.1](https://github.com/Amishgangsta/File-Lens-Open-Anything/releases/tag/v0.3.1) offers two ways to continue an inspection in PlainSight.
+
+| In File Lens | What opens in PlainSight |
 |---|---|
-| File investigation | Source comprehension |
-| Software artifact discovery | Logic interpretation |
-| Website investigation | Recorded network analysis |
-| Source artifact recovery | Source-linked explanations |
-| Technical inspection | Human-readable documentation |
+| **Explain this** on a supported Windows or Linux program or a web recording | The Answers page with findings and supporting evidence |
+| **View in PlainSight** on C++ source or headers, JavaScript, JSON or a HAR recording | The file itself, alongside its explanation |
 
-Together, they provide a workflow spanning discovery, investigation, comprehension and preparation for software modernization.
+File Lens detects the installed Debian package, a Linux source installation or an executable AppImage. Keep the AppImage’s original filename and place it in `~/Applications`, `~/AppImages` or `~/.local/bin`.
 
-Both applications can operate independently.
-
-On Linux, Windows and Mac, open a File Lens `.answers.json` file in PlainSight to read the answers and inspect
-their supporting evidence. See the [quick guide](GUIDE.md#opening-file-lens-answers).
-
-| | Supported today |
-|---|---|
-| **PlainSight on its own** | All 35 file types, on Linux, Windows and macOS |
-| **“View in PlainSight” button in File Lens 0.2.6** | C++ and its headers, JavaScript, JSON and HAR, on Linux |
-
-Open the other file types directly in PlainSight. The button in File Lens 0.2.6 works with a source copy of PlainSight and does not find an installed package.
+PlainSight also opens all 35 supported file types independently. [Read the quick guide](GUIDE.md#opening-file-lens-answers).
 
 <p align="center">
   <a href="docs/images/showcase/file-lens-integration.png"><img src="docs/images/showcase/optimized/file-lens-integration.png" alt="File Lens 0.2.6 with its View in PlainSight button, and the PlainSight 1.3 window it opened with the same file." width="100%"></a>
   <br>
-  <sub>File Lens 0.2.6 opened this file in PlainSight 1.3 with its “View in PlainSight” button.</sub>
+  <sub>Earlier versions shown here demonstrate “View in PlainSight” with the same file open in both applications.</sub>
 </p>
 
 ---
@@ -512,27 +510,19 @@ PlainSight performs its core analysis locally without executing inspected softwa
 
 External AI requests require explicit confirmation and display the selected information before transmission.
 
-PlainSight asks GitHub about once a day whether there is a newer version. No files, names or results are sent, though GitHub sees your internet address, as any website does. You can turn this off under **Updates**.
+While the desktop app is running, PlainSight checks GitHub for updates about once a day. GitHub sees your internet address. The check sends no inspected files, filenames or analysis results. To disable daily checks, open **Updates** at the bottom left and clear the checkbox. **Check now** still lets you check manually.
 
 Static analysis describes supported source behavior and possible execution paths rather than guaranteeing actual runtime behavior.
 
 ---
 
-## New in 1.5.0
-
-- **PlainSight tells you about new versions.** On Linux and Windows, **Update now** downloads only what changed, and PlainSight opens again on the same file. On a Mac, the notice leads you to the full version.
-- **Small updates for older versions.** On Linux and Windows, one small file brings an older version to 1.5.0.
-- **The same features on every system.** File Lens answers now open on Windows and Mac too.
-- **Open a folder from a Linux file manager.** Right-click the folder and pick PlainSight from the full list of programs.
-- **Less left behind on Windows.** The installer no longer keeps a hidden copy of itself, and removes the old one.
-
----
-
 ## Download and Install
 
-PlainSight 1.5.0 has the same features on Linux, Windows and Mac. The full version includes Python and all parsers. If you already have PlainSight, take the small update instead: it changes only what is different and keeps your files and settings.
+**First installation?** Choose the full version for your system. It includes Python and all parsers.
 
-| System | Full version | Update for a PlainSight you already have |
+**Upgrading?** Use the [one-time manual update](#update-the-plainsight-you-have) for PlainSight 1.3.0 on Windows or Linux, or 1.4.0 on Linux. For macOS or any other packaged version, use the full download.
+
+| System | Full version | Upgrade to 1.5.0 |
 |---|---|---|
 | Linux x86-64 | [AppImage](https://github.com/Amishgangsta/Plain-Sight/releases/download/v1.5.0/PlainSight-1.5.0-x86_64.AppImage) or [Debian / Ubuntu](https://github.com/Amishgangsta/Plain-Sight/releases/download/v1.5.0/PlainSight-1.5.0-amd64.deb) | [Linux update](https://github.com/Amishgangsta/Plain-Sight/releases/download/v1.5.0/PlainSight-1.5.0-Update-Linux.run), from 1.3.0 or 1.4.0 |
 | Windows x64 | [Setup EXE](https://github.com/Amishgangsta/Plain-Sight/releases/download/v1.5.0/PlainSight-Setup-1.5.0.exe) | [Windows update](https://github.com/Amishgangsta/Plain-Sight/releases/download/v1.5.0/PlainSight-1.5.0-Update-Windows.exe), from 1.3.0 |
@@ -549,15 +539,21 @@ The [checksums](https://github.com/Amishgangsta/Plain-Sight/releases/download/v1
 
 ### Update the PlainSight you have
 
-**From 1.5.0 on, PlainSight tells you when there is a new version.** On Linux and Windows, choose **Update now** in the bar at the top: PlainSight downloads the small update, closes, and opens again as the new version. On a Mac, the bar leads you to the full version.
+Close PlainSight before running a manual update. Your files and settings stay in place.
 
-Versions 1.3.0 and 1.4.0 can't show that notice, so they need one update by hand. Close PlainSight first.
+- **Windows (PlainSight 1.3.0)** — Run `PlainSight-1.5.0-Update-Windows.exe`. Windows may ask for permission.
+- **Linux (PlainSight 1.3.0 or 1.4.0)** — In the download folder, run `sh PlainSight-1.5.0-Update-Linux.run`. Alternatively, open the file’s **Properties**, allow it to run as a program, then open it. The updater looks for the Debian package and AppImages in common locations. Confirm the copy you want to update. Debian may ask for your password.
+- **macOS** — Unpack the ZIP for your processor, drag PlainSight into **Applications** and choose **Replace**.
+- **Linux source checkout** — Run `git pull --ff-only` in the PlainSight repository, then run `./install.sh`.
 
-- Windows — run the Windows update. If Windows shows a warning, choose **More info**, then **Run anyway**.
-- Linux — right-click the Linux update, open **Properties** and allow it to run as a program. Then open it. Or run `sh PlainSight-1.5.0-Update-Linux.run`. It finds the Debian package and AppImages in the usual folders, and asks before it changes anything.
-- Mac — quit PlainSight, unpack the new ZIP, drag PlainSight into **Applications** and choose **Replace**. Your files and settings are kept outside the program, so they stay as they are.
+If the updater cannot verify the required files in your existing installation, use the full version for your system.
 
-The update first checks the parts of your copy it builds on. If they are not what it expects, it changes nothing and points you to the full version.
+### Future updates from 1.5.0 onward
+
+Open **Updates → Check now** or wait for the daily check. When a new release appears, **Later** hides the notice for that version for 24 hours.
+
+- **Linux and Windows** — When a small update is available for your installation, choose **Update now**. PlainSight checks the signed update list, verifies the download, closes and reopens on the file you were viewing. If your copy needs a full download, choose **Get the full version**.
+- **macOS** — Choose **How to update** for instructions on replacing the app with the new ZIP download.
 
 ---
 
@@ -569,9 +565,7 @@ The update first checks the parts of your copy it builds on. If they are not wha
 | Windows | Installer |
 | macOS | Apple Silicon and Intel builds |
 
-On Linux and Windows, PlainSight updates itself with small downloads. The AppImage also carries update
-information and a companion `.zsync` file for external update tools. See the [release instructions](docs/MANUAL.md#preparing-a-release)
-for how the packages and updates are made.
+PlainSight reads `update.json` during its update check. External AppImage update tools use the companion `.zsync` file. You can skip both when downloading manually. See the [release instructions](docs/MANUAL.md#preparing-a-release) for packaging details.
 
 ---
 
