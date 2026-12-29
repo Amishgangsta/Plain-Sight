@@ -453,7 +453,7 @@ On **Linux, Windows or macOS**, open a saved File Lens `.answers.json` file in P
 
 ### Open PlainSight directly from File Lens on Linux
 
-[File Lens 0.3.1](https://github.com/Amishgangsta/File-Lens-Open-Anything/releases/tag/v0.3.1) offers two ways to continue an inspection in PlainSight.
+[File Lens 0.3.2](https://github.com/Amishgangsta/File-Lens-Open-Anything/releases/tag/v0.3.2) offers two ways to continue an inspection in PlainSight.
 
 | In File Lens | What opens in PlainSight |
 |---|---|
@@ -596,7 +596,7 @@ cd Plain-Sight
 | Running the tests | [Tests](docs/MANUAL.md#tests) |
 | What each part of the code does | [How it is built](docs/MANUAL.md#how-it-is-built) |
 
-Report a problem in [Issues](https://github.com/Amishgangsta/Plain-Sight/issues). Ask questions and share ideas in [Discussions](https://github.com/Amishgangsta/Plain-Sight/discussions).
+**Which explanation left you guessing?** [Tell me in Discussions](https://github.com/Amishgangsta/Plain-Sight/discussions). Include the file type, the view you used and what you expected to learn. For a bug, [open an issue](https://github.com/Amishgangsta/Plain-Sight/issues) with your operating system and PlainSight version. Please use a made-up example and keep private code and recordings out of public posts.
 
 ---
 
