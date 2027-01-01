@@ -35,7 +35,7 @@ NSIS = Path.home() / ".cache/electron-builder/nsis"
 PROGRAM = "PlainSight.exe"
 DEB, IMAGE, SETUP = "PlainSight-*-amd64.deb", "PlainSight-*-x86_64.AppImage", "PlainSight-Setup-*.exe"
 # Every version people may have. After a release, its version is added here.
-PUBLIC = {DEB: ("1.3.0", "1.4.0"), IMAGE: ("1.3.0", "1.4.0"), SETUP: ("1.3.0",)}
+PUBLIC = {DEB: ("1.3.0", "1.4.0", "1.5.0"), IMAGE: ("1.3.0", "1.4.0", "1.5.0"), SETUP: ("1.3.0", "1.5.0")}
 # Exchanged last: they tell which version a copy is.
 LAST = ["resources/reader/VERSION", "resources/app.asar"]
 

@@ -18,7 +18,7 @@ PlainSight itself is under the MIT License: `plainsight.txt`. These parts keep t
 
 | Part | Used for | Licence |
 |---|---|---|
-| Electron 42 (Chromium, Node.js) | The window, and running the JavaScript reader | MIT and others: `LICENSE.electron.txt`, `LICENSES.chromium.html` beside the program |
+| Electron 45.8.3 (Chromium, Node.js) | The window, and running the JavaScript reader | MIT and others: `LICENSE.electron.txt`, `LICENSES.chromium.html` beside the program |
 | Python 3.12 (python-build-standalone) | Running the readers | PSF: `python.txt` |
 | libclang 18.1.1 | Parsing C++ | Apache 2.0 with LLVM exceptions: `libclang.txt` |
 | libc++ and Clang headers (LLVM 18, from Zig 0.13.0) | Recognizing the C++ standard library | Apache 2.0 with LLVM exceptions: `libcxx.txt`; collected by Zig (MIT): `zig.txt` |
