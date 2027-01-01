@@ -54,7 +54,15 @@ async function open(path, job) {
   try {
     const page = await (await browser.waitForTarget((t) => t.type() === 'page' && t.url().startsWith('http://127.0.0.1'), { timeout: 60000 })).page()
     const errors = []; page.on('pageerror', (e) => errors.push(e.message))
-    await page.waitForSelector('article .row', { timeout: 90000 })
+    page.on('requestfailed', r => console.log('request failure', r.failure()?.errorText))
+    page.on('console', c => console.log('browser', c.text().slice(0, 250)))
+    try {
+      await page.waitForSelector('article .row', { timeout: 90000 })
+    } catch (e) {
+      console.log('Renderer errors', errors, 'App messages', said().slice(-1200))
+      console.log(await page.evaluate(() => [document.readyState, document.visibilityState, document.body?.innerText.slice(0, 600)]))
+      throw e
+    }
     const origin = new URL(page.url()).origin
     await job(page, (s) => page.$eval(s, (e) => e.textContent), origin)
     assert.deepEqual(errors, [])
