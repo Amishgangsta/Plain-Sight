@@ -241,6 +241,25 @@ class DesktopApp(unittest.TestCase):
                         p.kill()
                         p.stdout.close()
 
+    def test_a_reader_is_not_given_the_pipe_from_the_window(self):
+        """The app waits on that pipe. On Windows a child that holds it too cannot start until something arrives."""
+        child = "import json, sys; print(json.dumps(sys.stdin.read()))"
+        parent = ("import os, sys, threading, time, app\n"
+                  "threading.Thread(target=os.read, args=(0, 1), daemon=True).start()\n"
+                  "time.sleep(0.5)\n"
+                  f"print(repr(app.run([sys.executable, '-c', {child!r}], 20)), flush=True)\n"
+                  "os._exit(0)\n")
+        p = subprocess.Popen([sys.executable, "-c", parent], cwd=base, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+                             stderr=subprocess.PIPE, text=True)
+        try:
+            # Nothing is sent and the pipe stays open, as while the app has no file dialog to answer.
+            p.wait(60)
+            self.assertEqual((p.returncode, p.stdout.read()), (0, "''\n"), p.stderr.read()[-600:])
+        finally:
+            p.kill()
+            for pipe in (p.stdin, p.stdout, p.stderr):
+                pipe.close()
+
     def test_window_address_file_dialog_and_ending(self):
         p = subprocess.Popen([sys.executable, "app.py", "--desktop"], cwd=base, stdin=subprocess.PIPE, stdout=subprocess.PIPE, text=True)
         try:

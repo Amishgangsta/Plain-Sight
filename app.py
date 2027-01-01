@@ -37,7 +37,9 @@ def stamp(paths):
 
 def run(cmd, seconds=80):
     try:
-        p = subprocess.run(cmd, cwd=base, capture_output=True, encoding="utf-8", errors="replace", timeout=seconds, env=reader_env(), **QUIET)
+        # No reader gets this program's input: the desktop app's pipe is being waited on here, and on Windows a child
+        # that holds the same pipe cannot start until the app sends something.
+        p = subprocess.run(cmd, cwd=base, stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8", errors="replace", timeout=seconds, env=reader_env(), **QUIET)
     except subprocess.TimeoutExpired:
         raise ValueError("Reading this file took too long. Try a smaller file.")
     if p.returncode:
