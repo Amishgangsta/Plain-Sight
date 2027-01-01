@@ -820,7 +820,8 @@ async function setLanguage(kind,value){
  }catch(e){state(()=>tx('Language choice applied for this session only. {0}',errorText(e.message)))}
 }
 for(const choice of document.querySelectorAll('#languages select'))choice.onchange=()=>setLanguage(choice.dataset.choice,choice.value)
-// New versions. Only the desktop app brings window.updates; this page never contacts anything itself.
+// New versions. Only the desktop app brings window.updates.listen and .ask; this page never contacts anything itself.
+// In a browser, window.updates is the element with id="updates", so the functions are what is asked for.
 let news={state:'none'},steps=false
 function showUpdate(){
  const bar=$('#update'),ask=window.updates?.ask,{state:at,version,now}=news
@@ -856,7 +857,7 @@ function showAgain(){
  again=''
  if(i>=0&&i!==doc.index)openDoc('select/'+i)
 }
-if(window.updates){
+if(window.updates?.listen){
  window.updates.listen(({show,...n})=>{news=n;showUpdate();if(show){again=show;showAgain()}})
  $('#updates input').onchange=e=>window.updates.ask('auto',e.target.checked)
  $('#updates button').onclick=()=>window.updates.ask('check')
@@ -867,7 +868,7 @@ async function begin(){
   if(saved.ui)Object.assign(prefs,{ui:saved.ui,report:saved.report,ai:saved.ai})
  }catch{}
  applyLanguage()
- window.updates?.ask('hello')
+ window.updates?.ask?.('hello')
  await openDoc('start')
  showAgain()
 }

@@ -29,6 +29,7 @@ VERSION = PACKAGE["version"]
 HOME = PACKAGE["homepage"]
 BASE = f"{HOME}/releases/download/v{VERSION}"
 RELEASE = HERE / "release"
+APPRUN = HERE / "AppRun"
 UPDATE = "gh-releases-zsync|Amishgangsta|Plain-Sight|latest|PlainSight-*-x86_64.AppImage.zsync"
 IMAGE = f"PlainSight-{VERSION}-x86_64.AppImage"
 DEB = f"PlainSight-{VERSION}-amd64.deb"
@@ -47,6 +48,35 @@ FOLDERS = "inode/directory"
 def digest(path, algorithm="sha256"):
     with path.open("rb") as stream:
         return hashlib.file_digest(stream, algorithm).hexdigest()
+
+
+def append_blockmap(image):
+    subprocess.run(["node", "-e", """
+        require('app-builder-lib/out/targets/differentialUpdateInfoBuilder')
+          .appendBlockmap(process.argv[1]).catch(e => {console.error(e); process.exit(1)})
+    """, image], cwd=HERE, check=True)
+
+
+def keep_sandbox(image):
+    """Put PlainSight's AppRun in place of electron-builder's, which can switch the sandbox off and has no setting
+    against it. The runtime stays byte for byte; the files are packed again as electron-builder packed them."""
+    offset = subprocess.check_output([image, "--appimage-offset"], text=True).strip()
+    about = subprocess.check_output(["unsquashfs", "-s", "-o", offset, image], text=True)
+    compression = re.search(r"^Compression (\w+)", about, re.MULTILINE)[1]
+    with tempfile.TemporaryDirectory(dir=image.parent) as tmp:
+        root, packed = Path(tmp) / "root", Path(tmp) / "squashfs"
+        subprocess.run(["unsquashfs", "-no-progress", "-o", offset, "-d", root, image],
+                       stdout=subprocess.DEVNULL, check=True)
+        (root / "AppRun").unlink()
+        shutil.copyfile(APPRUN, root / "AppRun")
+        (root / "AppRun").chmod(0o755)
+        subprocess.run(["mksquashfs", root, packed, "-comp", compression, "-all-root", "-noappend",
+                        "-no-progress", "-quiet", "-no-xattrs", "-no-fragments"], check=True)
+        with image.open("r+b") as stream, packed.open("rb") as files:
+            stream.seek(int(offset))
+            stream.truncate()
+            shutil.copyfileobj(files, stream)
+    append_blockmap(image)
 
 
 def embed(image):
@@ -71,10 +101,7 @@ def embed(image):
         stream.seek(offset)
         stream.write(UPDATE.encode().ljust(size, b"\0"))
         stream.truncate(start)
-    subprocess.run(["node", "-e", """
-        require('app-builder-lib/out/targets/differentialUpdateInfoBuilder')
-          .appendBlockmap(process.argv[1]).catch(e => {console.error(e); process.exit(1)})
-    """, image], cwd=HERE, check=True)
+    append_blockmap(image)
     if subprocess.check_output([image, "--appimage-updateinformation"], text=True).strip() != UPDATE:
         raise ValueError("AppImage update information did not round-trip")
 
@@ -88,10 +115,15 @@ def verify_desktop(image, entry):
         if [line for line in desktop.splitlines() if line.startswith(prefix)] != [prefix + value]:
             raise ValueError(f"Missing or incorrect AppImage metadata: {key}")
     verify_launcher(desktop, "AppRun")
+    launcher = subprocess.check_output(["unsquashfs", "-o", offset, "-cat", image, "AppRun"])
+    if launcher != APPRUN.read_bytes():
+        raise ValueError("The AppImage does not start through PlainSight's AppRun, so it could switch the sandbox off")
 
 
 def verify_launcher(desktop, program):
-    """The entry must pass one chosen folder on, and must not list folders."""
+    """The entry must pass one chosen folder on, keep the sandbox on, and must not list folders."""
+    if "no-sandbox" in desktop:
+        raise ValueError("The menu entry switches the sandbox off")
     main = desktop.partition("[Desktop Entry]")[2].partition("\n[")[0]
     fields = {}
     for line in main.splitlines():
@@ -106,9 +138,8 @@ def verify_launcher(desktop, program):
     commands = fields.get("Exec", [])
     words = commands[0].split() if len(commands) == 1 else []
     codes = [word for word in words if word in ("%f", "%F", "%u", "%U")]
-    # The app reads the first item that is not an option, so the field comes once, at the end.
-    if (not words or words[0].strip('"') != program or len(codes) != 1 or words[-1] != codes[0]
-            or words[1:-1] not in ([], ["--no-sandbox"])):
+    # The app reads the first item that is not an option, so the field comes once, right after the program.
+    if len(words) != 2 or words[0].strip('"') != program or codes != words[1:]:
         raise ValueError(f"The menu entry does not pass one folder to PlainSight: {commands}")
 
 
@@ -135,7 +166,7 @@ def builder_command(folder):
 
 
 def build():
-    for tool in ("readelf", "zsyncmake", "node", "unsquashfs"):
+    for tool in ("readelf", "zsyncmake", "node", "unsquashfs", "mksquashfs"):
         if not shutil.which(tool):
             raise SystemExit(f"Missing build tool: {tool}")
     subprocess.run(["python3", "prepare.py", "linux-x64"], cwd=HERE, check=True)
@@ -144,6 +175,7 @@ def build():
         folder = Path(temp)
         subprocess.run(builder_command(folder), cwd=HERE, check=True)
         image = folder / IMAGE
+        keep_sandbox(image)
         embed(image)
         subprocess.run(["zsyncmake", "-u", f"{BASE}/{IMAGE}", "-o", IMAGE + ".zsync", IMAGE],
                        cwd=folder, check=True)

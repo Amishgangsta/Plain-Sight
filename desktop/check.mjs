@@ -40,6 +40,23 @@ let file = null
 const log = () => { if (file) closeSync(file); return file = openSync(join(work, 'messages.txt'), 'w') }
 const said = () => readFileSync(join(work, 'messages.txt'), 'utf8')
 
+/** Said when no line of a file appears: what the window shows, and whether a reader is working or only waiting. */
+async function stuck(page, errors) {
+  const shown = await page.evaluate(() => Object.fromEntries(['h1', '#state', '#notice', '#path'].map((s) => [s, document.querySelector(s)?.textContent])))
+    .catch((e) => e.message)
+  console.log('window shows: ' + JSON.stringify(shown))
+  console.log('page errors: ' + JSON.stringify(errors))
+  console.log('program messages: ' + JSON.stringify(said().slice(-2000)))
+  const list = process.platform === 'win32'
+    ? spawnSync('powershell', ['-NoProfile', '-Command', "Get-CimInstance Win32_Process | Where-Object { $_.Name -in 'python.exe', 'PlainSight.exe' } | " +
+      "ForEach-Object { '{0} parent {1} cpu {2:n1} s: {3}' -f $_.ProcessId, $_.ParentProcessId, (($_.KernelModeTime + $_.UserModeTime) / 1e7), $_.CommandLine }"],
+    { encoding: 'utf8', timeout: 30000 })
+    : spawnSync('ps', ['-axww', '-o', 'pid=,ppid=,time=,args='], { encoding: 'utf8', timeout: 30000 })
+  // Only the readers of a built app, not other programs of this computer.
+  const readers = (list.stdout || '').split('\n').filter((l) => /[\\/]reader[\\/](app\.py|analyze\w*\.(py|mjs))/.test(l))
+  console.log('readers running:\n' + (readers.join('\n') || 'none found ' + (list.error?.message ?? list.stderr ?? '')))
+}
+
 let port = 9400 + Math.floor(Math.random() * 400)
 async function open(path, job) {
   port += 1
@@ -54,7 +71,10 @@ async function open(path, job) {
   try {
     const page = await (await browser.waitForTarget((t) => t.type() === 'page' && t.url().startsWith('http://127.0.0.1'), { timeout: 60000 })).page()
     const errors = []; page.on('pageerror', (e) => errors.push(e.message))
-    await page.waitForSelector('article .row', { timeout: 90000 })
+    await page.waitForSelector('article .row', { timeout: 90000 }).catch(async (e) => {
+      await stuck(page, errors).catch((x) => console.log('no details: ' + x.message))
+      throw e
+    })
     const origin = new URL(page.url()).origin
     await job(page, (s) => page.$eval(s, (e) => e.textContent), origin)
     assert.deepEqual(errors, [])
