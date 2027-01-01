@@ -1,0 +1,183 @@
+# ============================================================
+# ORIGINAL SOFTWARE
+#
+# Creator: Randy Vickers
+# Software Architect: Randy Vickers
+# Copyright (c) 2026 Randy Vickers
+#
+# License: MIT (see the LICENSE file)
+# PlainSight is distributed under the MIT License, permitting use,
+# modification, redistribution, and commercial application, subject to
+# preservation of the original copyright and license notices.
+# ============================================================
+# Builds the 1.5.1 candidate and checks the finished Mac apps (Apple silicon and Intel) and the installed Windows app
+# by driving them. Runs only on a push to release-check/1.5.1. Publishes no release; uses no secrets.
+name: PlainSight 1.5.1 native check
+on:
+  push:
+    branches:
+      - release-check/1.5.1
+permissions:
+  contents: read
+jobs:
+  mac-build:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ^24.24.0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check the versions
+        run: |
+          node -e '
+            const assert = require("node:assert/strict")
+            const [major, minor] = process.versions.node.split(".").map(Number)
+            assert.ok(major === 24 && minor >= 24, "Node " + process.version)
+            for (const f of ["./desktop/package.json", "./desktop/package-lock.json"]) assert.equal(require(f).version, "1.5.1", f)
+          '
+          python3 -c 'import sys; assert sys.version_info[:2] == (3, 12), sys.version'
+      - run: npm ci --no-audit --no-fund
+        working-directory: desktop
+      - name: Build both Mac apps
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npm run dist:mac
+        working-directory: desktop
+      - run: shasum -a 256 desktop/release/PlainSight-1.5.1-mac-*.zip
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PlainSight-1.5.1-mac-arm64
+          path: desktop/release/PlainSight-1.5.1-mac-arm64.zip
+          compression-level: 0
+          retention-days: 2
+          if-no-files-found: error
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PlainSight-1.5.1-mac-x64
+          path: desktop/release/PlainSight-1.5.1-mac-x64.zip
+          compression-level: 0
+          retention-days: 2
+          if-no-files-found: error
+
+  mac-check:
+    needs: mac-build
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { runner: macos-15, arch: arm64, machine: arm64 }
+          - { runner: macos-15-intel, arch: x64, machine: x86_64 }
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ^24.24.0
+      - run: npm ci --no-audit --no-fund --ignore-scripts
+        working-directory: desktop
+      - uses: actions/download-artifact@v4
+        with:
+          name: PlainSight-1.5.1-mac-${{ matrix.arch }}
+          path: dist
+      - name: Unpack and drive the app
+        run: |
+          sw_vers
+          node -v
+          [ "$(uname -m)" = "${{ matrix.machine }}" ]
+          shasum -a 256 dist/PlainSight-1.5.1-mac-${{ matrix.arch }}.zip
+          ditto -x -k dist/PlainSight-1.5.1-mac-${{ matrix.arch }}.zip app
+          version=$(/usr/libexec/PlistBuddy -c 'Print CFBundleShortVersionString' app/PlainSight.app/Contents/Info.plist)
+          echo "app version: $version"
+          [ "$version" = "1.5.1" ]
+          node desktop/check.mjs "$PWD/app/PlainSight.app/Contents/MacOS/PlainSight"
+
+  windows-build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ^24.24.0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Check the versions
+        run: |
+          node -e '
+            const assert = require("node:assert/strict")
+            const [major, minor] = process.versions.node.split(".").map(Number)
+            assert.ok(major === 24 && minor >= 24, "Node " + process.version)
+            for (const f of ["./desktop/package.json", "./desktop/package-lock.json"]) assert.equal(require(f).version, "1.5.1", f)
+          '
+          python3 -c 'import sys; assert sys.version_info[:2] == (3, 12), sys.version'
+      - run: npm ci --no-audit --no-fund
+        working-directory: desktop
+      - name: Build the Windows installer
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: npm run dist:win
+        working-directory: desktop
+      - run: sha256sum desktop/release/PlainSight-Setup-1.5.1.exe
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PlainSight-1.5.1-windows-setup
+          path: desktop/release/PlainSight-Setup-1.5.1.exe
+          compression-level: 0
+          retention-days: 2
+          if-no-files-found: error
+
+  windows-check:
+    needs: windows-build
+    runs-on: windows-2025
+    timeout-minutes: 30
+    steps:
+      # The samples the check reads keep the line endings they have in the repository, as on the other computers.
+      - run: git config --global core.autocrlf false
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ^24.24.0
+      - run: npm ci --no-audit --no-fund --ignore-scripts
+        working-directory: desktop
+      - uses: actions/download-artifact@v4
+        with:
+          name: PlainSight-1.5.1-windows-setup
+          path: dist
+      - name: Install the app for this user only
+        timeout-minutes: 10
+        shell: pwsh
+        run: |
+          $setup = (Resolve-Path -LiteralPath 'dist\PlainSight-Setup-1.5.1.exe').Path
+          Get-FileHash -Algorithm SHA256 -LiteralPath $setup | Format-List
+          $target = Join-Path $env:RUNNER_TEMP 'PlainSight-1.5.1'
+          # The installer's /D= comes last and takes no quotes, so the folder's path may hold no spaces.
+          if ($target -match '\s') { throw "the install path holds a space: $target" }
+          if (Test-Path -LiteralPath $target) { throw "the install folder is already there: $target" }
+          $install = Start-Process -FilePath $setup -ArgumentList "/S /currentuser /D=$target" -Wait -PassThru
+          if ($install.ExitCode -ne 0) { throw "the installer ended with $($install.ExitCode)" }
+          $exe = Join-Path $target 'PlainSight.exe'
+          if (-not (Test-Path -LiteralPath $exe -PathType Leaf)) { throw "not installed: $exe" }
+          $info = (Get-Item -LiteralPath $exe).VersionInfo
+          $version = "$($info.ProductMajorPart).$($info.ProductMinorPart).$($info.ProductBuildPart)"
+          Write-Host "app version: $version"
+          if ($version -ne '1.5.1') { throw "version 1.5.1 expected, found $version" }
+          "PLAINSIGHT_EXE=$exe" >> $env:GITHUB_ENV
+      - name: Drive the installed app
+        shell: pwsh
+        run: |
+          node -v
+          node desktop/check.mjs "$env:PLAINSIGHT_EXE"
