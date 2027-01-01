@@ -73,6 +73,9 @@
       "hardenedRuntime": false,
       "artifactName": "PlainSight-${version}-mac-${arch}.${ext}"
     },
+    "appImage": {
+      "executableArgs": []
+    },
     "linux": {
       "target": [
         "AppImage",
