@@ -58,7 +58,8 @@ preservation of the original copyright and license notices.
 
 ## New in 1.5.1
 
-- **The Linux AppImage keeps its sandbox on.** Chromium's sandbox stays enabled, even on machines that would otherwise switch it off. If the sandbox cannot start, use the Debian package on a supported system.
+- **Security enhancements.** The Linux AppImage keeps Chromium's sandbox enabled, even on machines that would otherwise switch it off. If the sandbox cannot start, use the Debian package on a supported system.
+- **Startup improvements.** The browser version now opens the example instead of stalling at “Reading”, and the Windows reader no longer waits on the desktop app’s input at startup.
 - **Updated runtime.** The desktop apps run on Electron 45.8.3.
 
 For developers: the browser test harness uses `ws` 8.23.4. It is a development dependency, not part of the installed app.
