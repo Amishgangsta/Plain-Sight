@@ -95,6 +95,7 @@
       }
     }
   },
+
   "devDependencies": {
     "app-builder-bin": "5.0.0-alpha.12",
     "electron": "45.8.3",
